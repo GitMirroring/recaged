@@ -1,0 +1,44 @@
+# Copyright (C) 2009, 2010, 2011, 2012, 2015 Mats Wahlberg
+#
+# Copying and distribution of this file, with or without modification,
+# are permitted in any medium without royalty provided the copyright
+# notice and this notice are preserved. This file is offered as-is,
+# without any warranty.
+
+#this file is meant to solve some problems with the current lack of menus.
+#the current race mode is just a debug mode thing:
+# one single user (with one profile) controls all cars ("players")
+#
+#the idea here is to mimic menu selections for now:
+#hello, welcome to recaged!
+#select a profile (or create a new):
+profile default
+
+#main menu...
+#player selects "race"...
+#and free-roam mode...
+#select world:
+world Sandbox
+#select track:
+track Box
+
+#waiting for players...
+#one player joins the cage
+#please select team:
+team Nemesis
+#what car?
+car Venom
+#ok, wheel? (global, world or track specific)
+wheel Slipstream #belongs to chosen world
+
+#todo: automatic starting position instead of
+#manual x and y coords relative to track start
+start -8 0
+
+#another player joins the cage
+team Nemesis
+car Venom
+wheel Reckon #can be used in any world
+start 8 0
+
+#ok, end of file: cage is closed, race will start!
