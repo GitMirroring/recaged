@@ -354,7 +354,7 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 		else override=portable_override;
 
 		if (	Try_Set_Path(&inst_data, READ, override, "data") &&
-			Try_Set_Path(&inst_conf, READ, override, "config") )
+			Try_Set_Path(&inst_conf, READ, override, "conf") )
 			Log_Add(1, "Alternate path to installed directory specified");
 		else
 		{
@@ -406,9 +406,9 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 #endif
 			path[pos]='\0';
 			if (	(Try_Set_Path(&inst_data, READ, path, "data") &&
-				Try_Set_Path(&inst_conf, READ, path, "config")) ||
+				Try_Set_Path(&inst_conf, READ, path, "conf")) ||
 				(Try_Set_Path(&inst_data, READ, path, "../data") &&
-				Try_Set_Path(&inst_conf, READ, path, "../config")) )
+				Try_Set_Path(&inst_conf, READ, path, "../conf")) )
 				Log_Add(2, "Installed directories located around the executable");
 			else
 			{
@@ -477,12 +477,12 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 			Log_Add(2, "Installed directories as specified during build configuration");
 #ifdef _WIN32
 		else if (w32buf	&&	Try_Set_Path(&inst_data, READ, w32buf, "data") &&
-					Try_Set_Path(&inst_conf, READ, w32buf, "config") )
+					Try_Set_Path(&inst_conf, READ, w32buf, "conf") )
 			Log_Add(2, "Installed directories as specified during installation (from registry)");
 		else if (	(Try_Set_Path(&inst_data, READ, "data", "") &&
-				Try_Set_Path(&inst_conf, READ, "config", "")) ||
+				Try_Set_Path(&inst_conf, READ, "conf", "")) ||
 				(Try_Set_Path(&inst_data, READ, "../data", "") &&
-				Try_Set_Path(&inst_conf, READ, "../config", "")) )
+				Try_Set_Path(&inst_conf, READ, "../conf", "")) )
 				Log_Add(0, "WARNING: unable to retrieve path to program, but found directories in PWD (assuming installed)");
 #endif
 		else
@@ -532,7 +532,7 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 			Log_Add(2, "Found suitable cache directory next to the others");
 #ifndef _WIN32
 		else if (Try_Set_Path(&user_cache, WRITE, "/tmp/recaged/cache", ""))
-			Log_Add(0, "WARNING: found no suitable user cache directory, using \"/tmp\" instead!");
+			Log_Add(0, "WARNING: found no suitable user cache directory, using \"/tmp/recaged/cache\" instead!");
 #else
 		//w32 got variable for tmp dir (check TMP and TEMP)...
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_cache, WRITE, var, "/recaged/cache"))
@@ -559,7 +559,7 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 	//user config
 	if (user_override)
 	{
-		if (Try_Set_Path(&user_conf, WRITE, user_override, "config"))
+		if (Try_Set_Path(&user_conf, WRITE, user_override, "conf"))
 			Log_Add(1, "Alternate path to user directory specified (for config)");
 		else
 		{
@@ -574,13 +574,13 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 		else if ( (var=getenv("HOME")) && Try_Set_Path(&user_conf, WRITE, var, ".config/recaged") )
 			Log_Add(2, "Fallback path to user config directory (HOME)");
 #ifdef _WIN32
-		else if ( (var=getenv("USERPROFILE")) && Try_Set_Path(&user_conf, WRITE, var, "recaged/config") )
+		else if ( (var=getenv("USERPROFILE")) && Try_Set_Path(&user_conf, WRITE, var, "recaged/conf") )
 			Log_Add(2, "Fallback, \"native\", path to user config directory (USERPROFILE)");
-		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_cache, WRITE, var, "/recaged/config"))
+		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_conf, WRITE, var, "/recaged/conf"))
 			Log_Add(0, "WARNING: found no suitable user config directory, using temporary directory instead!");
 #else
-		else if ( Try_Set_Path(&user_conf, WRITE, "/tmp/recaged/config", "") )
-			Log_Add(0, "WARNING: found no suitable user config directory, using \"/tmp/recaged/config\" instead!");
+		else if ( Try_Set_Path(&user_conf, WRITE, "/tmp/recaged/conf", "") )
+			Log_Add(0, "WARNING: found no suitable user config directory, using \"/tmp/recaged/conf\" instead!");
 #endif
 		else
 			Log_Add(0, "WARNING: found NO user config directory!");
@@ -606,7 +606,7 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 #ifdef _WIN32
 		else if ( (var=getenv("USERPROFILE")) && Try_Set_Path(&user_data, WRITE, var, "recaged/data") )
 			Log_Add(2, "Fallback, \"native\", path to user data directory (USERPROFILE)");
-		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_cache, WRITE, var, "/recaged/data"))
+		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_data, WRITE, var, "/recaged/data"))
 			Log_Add(0, "WARNING: found no suitable user data directory, using temporary directory instead!");
 #else
 		else if ( Try_Set_Path(&user_data, WRITE, "/tmp/recaged/data", "") )
