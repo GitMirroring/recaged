@@ -81,11 +81,14 @@ export JOBS="-j4" #old mingw32 does not have nproc, use a (hopefully) safe defau
 
 #check for what to do
 case $1 in
-	w32inst)
+
+w32inst)
 
 	echo ""
 	echo "Creating w32 installer..."
 	echo ""
+
+	cd ..
 
 	#force create autoconf script/files
 	echo "Creating autoconf script"
@@ -117,23 +120,22 @@ case $1 in
 	#note: unix2dos got the "-n" option, but most mingw/msys installs got old versions:
 
 	#these aren't installed automatically, copy:
-	for f in AUTHORS README COPYING NEWS ChangeLog; do
-		cp $f "$BUILDDIR"/$f.txt
-		unix2dos "$BUILDDIR"/$f.txt
+	#TODO: Yes they are, now. Fix this!
+	for f in AUTHORS.txt README.txt COPYING.txt NEWS.txt ChangeLog.txt; do
+		cp $f "$BUILDDIR"/$f
+		unix2dos "$BUILDDIR"/$f
 	done
 
-	#long license texts (all READMEs handled in next line):
 	#directory with long license texts:
+	#TODO: And fix this too!
 	cp -r licenses "$BUILDDIR"/licenses
 	for f in "$BUILDDIR"/licenses/*; do
-		mv "$f" "$f".txt
-		unix2dos "$f".txt
+		unix2dos "$f"
 	done
 
 	#convert rest of the copyright info (files moved by install)
 	#info together with files:
-	find "$BUILDDIR" -name "README" -exec mv "{}" "{}".txt \; #add txt suffix
-	find "$BUILDDIR" -name "README.txt" -exec unix2dos "{}" \; #add CRLF
+	find "$BUILDDIR" -name "LICENSE.txt" -exec unix2dos "{}" \; #add CRLF
 
 	#copy the rest
 	cp w32/header.bmp "$BUILDDIR"
@@ -390,6 +392,8 @@ w32quick)
 	echo ""
 	echo "Doing a quick configuration for manual builds"
 	echo ""
+
+	cd ..
 
 	echo "autoreconf..."
 	autoreconf -fvi || exit 1

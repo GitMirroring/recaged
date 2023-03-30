@@ -36,10 +36,7 @@ TODO: installer for windows, more OSes!
 
 TODO: update...
 Also, a POSIX compliant OS should be used (such as GNU or BSD). A GNU variant
-is recommended (such as GNU/kfreebsd or GNU/linux). Note that Windows is not a
-targeted OS, because it's not POSIX compliant and generally difficult to
-use/develop on. It has however been successfully tested on many operative
-systems and there is a windows installer.
+is recommended (such as GNU/kfreebsd or GNU/linux). Windows, OS X...
 
 
 
@@ -61,7 +58,7 @@ You should have received a copy of the GNU General Public License
 along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
 
 
-TODO... See COPYING for more info!
+TODO... See LICENSE.txt for more info!
 
 
 Licensing information of binary media files is specified in a README file in
@@ -116,6 +113,8 @@ IJG JPEG library
 
 
 5) [COMPILING]
+
+TODO: INSTALL.txt provides thorough information...
 
 If you have installed a pre-compiled package or used the windows installer,
 you can skip this section. Otherwise read on...
@@ -187,18 +186,87 @@ option makes sure all libraries that would normally have to be included as
 DLLs are linked into the exe, and "--enable-w32console" enables console log
 output (requires SDL to have been built with "--disable-stdio-redirect").
 
+TODO: list options here?
+  --enable-w32static      Link libraries statically on W32 [default=no]
+  --enable-w32console     Enable console output on W32 [default=no]
+
+
+
 TODO: correct this, configure not necessary if using w32quick, but mention it
 as an alternative...
 
+TODO: for windows installer, VPATH builds means version.nsh gets placed
+separately from other w32 files. And not copied by the script. But the script
+itself sets up the build tree inside the source tree correctly, so it's
+unlikely anyone will ever run into this issue.
 
 
 6) [RUNNING]
+
+Can be run with or without installing. The latter being refered to as "portable
+mode" (also windows installer portable): will not read/write outside its
+directory...
+
+
+TODO: print ./recaged, etc...
+
+Usage: recaged [OPTION]...
+  -h, --help            display help and exit
+  -V, --version         display version and exit
+  -c, --config FILE     load settings from FILE
+  -v, --verbose         increase stdout verbosity
+  -q, --quiet           decrease stdout verbosity
+
+Options for overriding window creation:
+  -w, --window          render in window
+  -f, --fullscreen      render in fullscreen
+  -x, --width PIXELS    render with PIXELS width
+  -y, --height PIXELS   render with PIXELS height
+
+Options for overriding normal (automatic) directory detection:
+  -p[DIR], --portable[=DIR] Force "portable" mode: read/write all files in a
+                        single directory, located around the executable if not
+                        specified. Overrides any previous -u or -i
+
+  -u[DIR], --user[=DIR] Force "installed" mode: write files in home directory
+                        and read from home and global directories. Optionally
+                        overrides the user directories with the directory DIR.
+                        Overrides any previous -p
+
+  -i[DIR], --installed[=DIR] Force "installed" mode: just like -u above, but
+                        optionally overrides the installed directories.
+                        Both can be combined in order to override both paths
+
+
+Some further explanation of the last three: by default forcing a mode should
+not be necessary. Automatic... path... However if you need or want -u or -i,
+and -p. The most likely usage cases...
+
+Directories are optional, and causes the specified path to be used with a
+special hierarchy matching portable mode:
+
+Forces/portable: conf, data directories instead of (on unix) like /etc/xdg/recaged
+and /usr/shared/recaged for installed, and ~/.local/data/recaged and
+~/.config/recaged, ~/.local/somethinghereforlog...
+
+
++cache/log: .local/something..., portable mode log.txt in top dir...
 
 TODO: all of this should be rewritten!
 
 note about installed and portable mode, xdg/standard dirs, arguments, etc...
 And see COMPILATION
 
+TODO: note that when overriding the install or user directory, the same
+structure will be assumed as in portable mode: data and conf directories
+underneath the specified installed/user directory. This has specific intended
+use-cases: it helps simulating a read-only install during development, it
+allows the user to have several installed versions separated into directories.
+But on most unix systems, you instead want a single install, with data and
+config directories suitably placed separately in the filesystem, and for this
+you should instead rely on the --prefix, --datadir, --sysconfdir arguments to
+./configure (this will be used during install as well as the paths being built
+into the executable and used by default).
 
 
 7) [DEFAULT CONTROLS]

@@ -1,6 +1,5 @@
-recaged
-recaged-*.tar.gz
-recaged-*.tar.gz.sig
+/recaged
+/recaged-*
 
 *.Po
 *.o
@@ -9,17 +8,22 @@ recaged-*.tar.gz.sig
 Makefile
 Makefile.in
 
-/INSTALL
+/build/aux/compile
+/build/aux/config.guess
+/build/aux/config.sub
+/build/aux/depcomp
+/build/aux/install-sh
+/build/aux/missing
+
+/build/w32/version.nsh
+
 /aclocal.m4
 /autom4te.cache/
+
 /cache/
-/compile
-/config.guess
+
 /config.log
 /config.status
-/config.sub
 /configure
-/depcomp
-/install-sh
-/missing
 
+/log.txt

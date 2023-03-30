@@ -253,7 +253,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, internal.msaa);
 	}
-	const SDL_VideoInfo *info = SDL_GetVideoInfo(); //for native resolution&bpp
+	const SDL_VideoInfo *info = SDL_GetVideoInfo(); //for native resolution&BPP
 
 	//not sure if this can fail, but just in case:
 	if (!info)
@@ -262,7 +262,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 		return false;
 	}
 
-	//store current bpp as global
+	//store current BPP to request use for our window too
 	bpp = info->vfmt->BitsPerPixel;
 
 	//try to create window

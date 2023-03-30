@@ -3,7 +3,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2013, 2014, 2015 Mats Wahlberg
+# Copyright (C) 2012, 2013, 2014, 2015, 2023 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -22,11 +22,15 @@
 #
 
 AC_PREREQ([2.60]) #should work (and be old enough)
-AC_INIT([ReCaged], [0.8.3~git], [rcxslinger@gmail.com], [recaged], [http://recaged.net])
+AC_INIT([ReCaged], [0.8.0~git], [rcxslinger@gmail.com], [recaged], [http://recaged.net])
 
 # Define codename and year (for title and version printout)
 AC_DEFINE([PACKAGE_CODENAME], ["The Devil's Mind is an Idle Workshop"])
 AC_DEFINE([PACKAGE_YEAR], ["2023"])
+
+# Try to store clutter in subdirectory
+AC_CONFIG_AUX_DIR([build/aux])
+AC_CONFIG_MACRO_DIR([build/m4])
 
 # Only a safety check
 AC_CONFIG_SRCDIR([src/recaged.cpp])
@@ -36,10 +40,10 @@ AC_CANONICAL_TARGET
 
 # No need for "AC_CONFIG_HEADERS" right now?
 
-# Arguments for automake
-AM_INIT_AUTOMAKE([-Wall -Werror])
+# Arguments for automake ("foreign" because of .txt suffixes)
+AM_INIT_AUTOMAKE([foreign subdir-objects -Wall -Werror])
 
-# Silent rules by default (easier to spot errors)
+# Silent rules by default (easier to spot warnings/errors)
 AM_SILENT_RULES([yes])
 
 # Checks for programs.
@@ -60,10 +64,10 @@ AC_FUNC_ERROR_AT_LINE
 AC_FUNC_STRTOD
 AC_CHECK_FUNCS([floor memset pow sqrt strcasecmp strrchr strtol])
 
-# Check for additional libraries (in acinclude.m4)
+# Custom check for additional libraries (in build/m4/acinclude.m4)
 RC_LIBS_CONFIG
 
-# Finally: what to generate
-AC_CONFIG_FILES([Makefile config/Makefile data/Makefile man/Makefile src/Makefile w32/Makefile])
+# Finally: makefiles to generate
+AC_CONFIG_FILES([Makefile data/Makefile src/Makefile])
 
 AC_OUTPUT

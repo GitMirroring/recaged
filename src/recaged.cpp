@@ -374,13 +374,14 @@ Options for overriding window creation:\n\
 Options for overriding normal (automatic) directory detection:\n\
   -p[DIR], --portable[=DIR] Force \"portable\" mode: read/write all files in a\n\
 			single directory, located around the executable if not\n\
-			specified. Overrides any earlier -u and -i\n\n\
+			specified. Overrides any previous -u or -i\n\n\
   -u[DIR], --user[=DIR]	Force \"installed\" mode: write files in home directory\n\
 			and read from home and global directories. Optionally\n\
-			overrides the user directory. Overrides any earlier -p\n\n\
+			overrides the user directories with the directory DIR.\n\
+			Overrides any previous -p\n\n\
   -i[DIR], --installed[=DIR] Force \"installed\" mode: just like -u above, but\n\
-  			optionally overrides the installed (global) directory.\n\
-			Both can be combined in order to specify both paths\n");
+  			optionally overrides the installed directories.\n\
+			Both can be combined in order to override both paths\n");
 
 				exit(0); //stop execution
 				break;

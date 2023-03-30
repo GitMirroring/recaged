@@ -1,7 +1,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012 Mats Wahlberg
+# Copyright (C) 2012, 2023 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -19,8 +19,15 @@
 # along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-#TODO!
-#man_MANS = recaged.1
-#EXTRA_DIST = $(man_MANS)
+#default config files placed according to xdg convention
+configdir = $(sysconfdir)/xdg/recaged/
+dist_config_DATA = \
+	%D%/internal.conf \
+	%D%/tmp_menu_selections
 
-#TODO: texinfo?
+#and default profile inside
+profiledir = $(sysconfdir)/xdg/recaged/profiles/default
+dist_profile_DATA = \
+	%D%/profiles/default/keys.lst \
+	%D%/profiles/default/profile.conf
+

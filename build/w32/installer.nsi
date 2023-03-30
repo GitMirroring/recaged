@@ -206,13 +206,13 @@ SectionIn RO
 
 	SetOutPath "$INSTDIR"
 
-	;should cover all
+	;should cover all (except INSTALL.txt which is irrelevant)
 	File /r "data"
-	File /r "config"
-	File /r "licenses"
+	File /r "conf"
+	File /r "LICENSES"
 	File "AUTHORS.txt"
 	File "README.txt"
-	File "COPYING.txt"
+	File "LICENSE.txt"
 	File "NEWS.txt"
 	File "ChangeLog.txt"
 	File "ReCaged.exe"
@@ -244,7 +244,7 @@ Section "Start Menu Shortcuts" SecStart
 		CreateShortCut "$SMPROGRAMS\ReCaged\ReCaged.lnk" "$INSTDIR\ReCaged.exe" "" "$INSTDIR\ReCaged.exe"
 		CreateShortCut "$SMPROGRAMS\ReCaged\Readme.lnk" "$INSTDIR\README.txt" "" "$INSTDIR\README.txt"
 		CreateShortCut "$SMPROGRAMS\ReCaged\News.lnk" "$INSTDIR\NEWS.txt" "" "$INSTDIR\NEWS.txt"
-		CreateShortCut "$SMPROGRAMS\ReCaged\Copying.lnk" "$INSTDIR\COPYING.txt" "" "$INSTDIR\COPYING.txt"
+		CreateShortCut "$SMPROGRAMS\ReCaged\Copying.lnk" "$INSTDIR\LICENSE.txt" "" "$INSTDIR\LICENSE.txt"
 		CreateShortCut "$SMPROGRAMS\ReCaged\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\Uninstall.exe"
 	${endif}
 
@@ -294,7 +294,7 @@ Section "Uninstall"
 
 	Delete "$INSTDIR\AUTHORS.txt"
 	Delete "$INSTDIR\README.txt"
-	Delete "$INSTDIR\COPYING.txt"
+	Delete "$INSTDIR\LICENSE.txt"
 	Delete "$INSTDIR\NEWS.txt"
 	Delete "$INSTDIR\ChangeLog.txt"
 	Delete "$INSTDIR\ReCaged.exe"

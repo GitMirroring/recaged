@@ -1,7 +1,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2015 Mats Wahlberg
+# Copyright (C) 2012, 2015, 2023 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -19,24 +19,26 @@
 # along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
 #
 
+SUBDIRS                 = data src
 
-AUTOMAKE_OPTIONS = subdir-objects
-ACLOCAL_AMFLAGS = ${ACLOCAL_FLAGS}
+#license directory... TODO: here or dist_doc_DATA?
+EXTRA_DIST		= #LICENSES
+#(still keep it defined for the includes below)
+include build/include.am
+include conf/include.am
+include doc/include.am
 
-SUBDIRS                 = config data man src w32
+#documentation+licenses install
+nobase_dist_doc_DATA	= AUTHORS.txt LICENSE.txt INSTALL.txt NEWS.txt \
+			  README.txt ChangeLog.txt LICENSES/CC0.txt \
+			  LICENSES/CC-BY-SA-4.0.txt LICENSES/GPL-3.txt
 
-#documentation installed
-dist_doc_DATA		= AUTHORS COPYING INSTALL NEWS README ChangeLog
-
-#TODO: when icon...
+#TODO: when icon... (hmm... probably in data/makefile.am instead!)
 #pixmapsdir = $(datadir)/pixmaps
 #dist_pixmaps_DATA = #data/icon...
 
-#helper script for obscure builds, and license directory
-EXTRA_DIST		= build.sh licenses
 
-
-#create ChangeLog from git log
+#create ChangeLog.txt from git log
 dist-hook:
 	( echo "Copyright (C) 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2023 Mats Wahlberg"; \
 	echo "Copying and distribution of this file, with or without modification,"; \
@@ -44,6 +46,6 @@ dist-hook:
 	echo "notice and this notice are preserved. This file is offered as-is,"; \
 	echo "without any warranty."; \
 	echo ""; \
-	cd "$(top_srcdir)" && ./missing --run git log \
-	--stat --name-only --date=short --abbrev-commit ) \
-	> ${distdir}/ChangeLog
+	cd "$(top_srcdir)" && build/aux/missing --run git log --date=short --abbrev-commit ) \
+	> ${distdir}/ChangeLog.txt
+

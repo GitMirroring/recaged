@@ -1,7 +1,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2014, 2015 Mats Wahlberg
+# Copyright (C) 2012, 2014, 2015, 2023 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -20,9 +20,6 @@
 #
 
 
-AUTOMAKE_OPTIONS = subdir-objects
-ACLOCAL_AMFLAGS = ${ACLOCAL_FLAGS}
-
 #compiler flags
 AM_CPPFLAGS =	$(RC_FLAGS) -Wall \
 		-DDATADIR='"$(datadir)/games/recaged/"' \
@@ -34,9 +31,13 @@ LDADD = $(RC_LIBS)
 #place in subdir "games" instead of "bin"
 bindir=$(exec_prefix)/games
 
-bin_PROGRAMS = recaged
+#place executable in top dir
+bin_PROGRAMS = ../recaged
 
-recaged_SOURCES = \
+#(yes, ".." is a bit ugly, but I couldn't get the name of _SOURCES below
+#properly expand from variables such as top_builddir)
+
+___recaged_SOURCES = \
 		recaged.cpp \
 		assets/assets.cpp \
 		assets/assets.hpp \
@@ -100,14 +101,14 @@ recaged_SOURCES = \
 		simulation/wheel.hpp
 
 #a trick to make all objects recompile if Makefile gets updated (reconfigure)
-$(recaged_OBJECTS): Makefile
+$(___recaged_OBJECTS): Makefile
 
 #remove w32 files on all platforms (just in case)
 CLEANFILES = resources.rc resources.o
 
 if ON_W32
 
-#TODO: add icon (in 0.7.3)
+#TODO: add icon!
 LDADD += resources.o
 
 #info file, only updates on changes to src/Makefile (like version change)

@@ -39,7 +39,7 @@ super good handling :)
  * Separate tyre and rim models replaced by single wheel models (by world/track)
 
  * New models and tracks:
-   * New wheels, ramps and stunt objects by CodieMorgan/MoruganKodi/コディ[KODI]  ---TODO: FLER SAKER NU!
+   * New wheels, ramps and stunt objects by CodieMorgan/MoruganKodi/コディ[KODI]  ---TODO: AND MORE!
    * Scramble-like test road by orgyia
    * superbowl and vertigo roads reworked to be much more pleasant to drive
 

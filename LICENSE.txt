@@ -9,7 +9,12 @@ under the same terms as above (GPL version 3), unless stated otherwise inside
 the file or in an accompanying README file.
 
 ... For full licenses too long to include directly in/for each file, see the
-files inside the "licensing" directory ...
+files inside the "LICENSES" directory...
+
+TODO: LICENSES is included in the tarball. On windows installed along with the
+other files. On others, also install? Or "see /usr/share/common-licenses"?
+
+
 
 
 ReCaged is free software: you can redistribute it and/or modify
