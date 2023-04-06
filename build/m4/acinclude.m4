@@ -23,6 +23,8 @@
 #
 #Custom macros for checking some libraries, config flags, and set up.
 #
+#TODO: these macros should be split into separate files!
+#
 
 
 
@@ -295,7 +297,7 @@ RC_CHECK_PROG([$PKG_CONFIG], [--cflags gl], [--libs gl],
 [
 	AC_MSG_WARN([Attempting to guess configuration for GL using ac_check_* macros])
 
-	#here's a fun part: both w32 and osx likes to brake naming conventions for opengl...
+	#here's a fun part: both w32 and osx like to break naming conventions for opengl...
 	if test "$RC_TARGET" = "osx"; then
 		AC_CHECK_HEADER([OpenGL/gl.h],, [ AC_MSG_ERROR([Header for GL appears to be missing, you go and figure this one out]) ])
 	else

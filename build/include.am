@@ -30,7 +30,7 @@ EXTRA_DIST+= \
 CLEANFILES = %D%/w32/version.nsh
 
 #automatically generate version definitions for NSIS installer on w32:
-#(this doesn't work well with VPATH builds with now: NSIS can't find files...)
+#(this doesn't work well with VPATH builds right now: NSIS can't find files...)
 if ON_W32
 
 #generate version file when making

@@ -19,6 +19,9 @@
 # along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
 #
 
+#make sure aclocal picks up m4 dir and optional flags
+ACLOCAL_AMFLAGS = -I build/m4 ${ACLOCAL_FLAGS}
+
 SUBDIRS                 = data src
 
 #license directory... TODO: here or dist_doc_DATA?
