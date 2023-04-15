@@ -8,13 +8,7 @@
 Makefile
 Makefile.in
 
-/build/aux/compile
-/build/aux/config.guess
-/build/aux/config.sub
-/build/aux/depcomp
-/build/aux/install-sh
-/build/aux/missing
-
+/build/build-aux/
 /build/w32/version.nsh
 
 /aclocal.m4

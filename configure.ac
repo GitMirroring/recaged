@@ -29,7 +29,7 @@ AC_DEFINE([PACKAGE_CODENAME], ["The Devil's Mind is an Idle Workshop"])
 AC_DEFINE([PACKAGE_YEAR], ["2023"])
 
 # Try to store clutter in subdirectory
-AC_CONFIG_AUX_DIR([build/aux])
+AC_CONFIG_AUX_DIR([build/build-aux])
 AC_CONFIG_MACRO_DIR([build/m4])
 
 # Only a safety check
