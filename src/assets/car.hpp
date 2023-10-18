@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -266,7 +266,7 @@ const struct Camera_Conf camera_conf_defaults = {
 	0},
 	//3:
 	{{0,3,2},
-	{0,0,0}, {0,-20,5},
+	{0,0,0}, {0,-12,5},
 	false,
 	3, 70,
 	70,
@@ -279,7 +279,7 @@ const struct Camera_Conf camera_conf_defaults = {
 	1.5},
 	//4:
 	{{0,0,0},
-	{0,0,0}, {0,-40,16},
+	{0,0,0}, {0,-25,8},
 	false,
 	4, 60,
 	50,
