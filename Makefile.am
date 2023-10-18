@@ -24,12 +24,12 @@ ACLOCAL_AMFLAGS = -I build/m4 ${ACLOCAL_FLAGS}
 
 SUBDIRS                 = data src
 
-#license directory... TODO: here or dist_doc_DATA?
+#license directory... TODO: here or dist_doc_DATA? (cp entire dir by install-data-local?)
 EXTRA_DIST		= #LICENSES
 #(still keep it defined for the includes below)
-include build/include.am
-include conf/include.am
-include doc/include.am
+include $(top_srcdir)/build/aminclude.am
+include $(top_srcdir)/conf/aminclude.am
+include $(top_srcdir)/doc/aminclude.am
 
 #documentation+licenses install
 nobase_dist_doc_DATA	= AUTHORS.txt LICENSE.txt INSTALL.txt NEWS.txt \
@@ -49,6 +49,6 @@ dist-hook:
 	echo "notice and this notice are preserved. This file is offered as-is,"; \
 	echo "without any warranty."; \
 	echo ""; \
-	cd "$(top_srcdir)" && build/aux/missing --run git log --date=short --abbrev-commit ) \
+	cd "$(top_srcdir)" && $(GIT) log --date=short --abbrev-commit ) \
 	> ${distdir}/ChangeLog.txt
 

@@ -195,7 +195,7 @@ w32deps)
 		echo "Installing packages using mingw-get..."
 
 		#using mingw pre-built packages:
-		mingw-get install mingw32-libz-dll mingw32-gcc mingw32-gcc-g++ mingw32-make mingw32-autotools msys-vim
+		mingw-get install mingw32-libz-dll mingw32-gcc mingw32-gcc-g++ mingw32-make mingw32-autotools msys-vim msys-help2man
 
 		echo "NOTE: WARNINGS ABOVE CAN BE IGNORED! MOST LIKELY THE PACKAGES ARE ALREADY INSTALLED!"
 

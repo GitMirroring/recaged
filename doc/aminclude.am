@@ -19,29 +19,15 @@
 # along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
 #
 
-EXTRA_DIST+= \
-	%D%/w32/LICENSE.txt \
-	%D%/w32/header.bmp \
-	%D%/w32/installer.nsi \
-	%D%/w32/side.bmp \
-	%D%/build.sh \
-	%D%/m4/acinclude.m4
+#TODO: texinfo? +PDF!
 
-CLEANFILES = %D%/w32/version.nsh
+#manpage automatically generated (removed by maintainer-clean)
+dist_man_MANS = %D%/recaged.6
+MAINTAINERCLEANFILES = $(dist_man_MANS)
 
-#automatically generate version definitions for NSIS installer on w32:
-#(this doesn't work well with VPATH builds right now: NSIS can't find files...)
-if ON_W32
-
-#generate version file when making
-all-local: %D%/w32/version.nsh
-
-#only updates on changes to Makefile (like version change)
-%D%/w32/version.nsh: Makefile
-	( echo "!define VERSION \"${PACKAGE_VERSION}\""; \
-	echo -n "!define W32VERSION "; \
-	echo -n "$(PACKAGE_VERSION)" | sed 's/\([0-9.]*\).*/\1/'; \
-	echo ".0"; ) > $@
-
-endif
-
+#TODO: remove "-N" when texinfo is done
+#rebuild manpage only if main file or autoconf changes
+#(first make sure the executable exists and is up to date)
+$(dist_man_MANS): $(top_srcdir)/src/recaged.cpp $(top_srcdir)/configure.ac
+	cd src && $(MAKE) $(AM_MAKEFLAGS)
+	$(HELP2MAN) -N --name="A Free Software, Futuristic, Racing Game" --version-string=$(PACKAGE_VERSION) ./recaged$(EXEEXT) -o $@

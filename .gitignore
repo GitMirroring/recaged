@@ -1,6 +1,9 @@
 /recaged
 /recaged-*
 
+/cache/
+/log.txt
+
 *.Po
 *.o
 .dirstamp
@@ -11,13 +14,11 @@ Makefile.in
 /build/build-aux/
 /build/w32/version.nsh
 
+/doc/recaged.6
+
 /aclocal.m4
 /autom4te.cache/
-
-/cache/
 
 /config.log
 /config.status
 /configure
-
-/log.txt

@@ -31,6 +31,8 @@ super good handling :)
    * Automatic detection and paths can be overridden by invocation arguments
 
  * New set of invocation flags and arguments (includes long arguments)
+   * Help output (--help) and automatic generation of a matching manual page
+
  * NSIS installer for windows
  * Support for OS X
  * Fixed various insufficient memory allocations

@@ -52,6 +52,10 @@ AC_PROG_CC
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 
+# Programs for generating distribution files
+AM_MISSING_PROG(HELP2MAN, help2man)
+AM_MISSING_PROG(GIT, git)
+
 # Checks for header files.
 AC_CHECK_HEADERS([limits.h stddef.h stdlib.h string.h])
 
