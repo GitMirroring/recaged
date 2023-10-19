@@ -21,6 +21,7 @@
 
 #TODO: texinfo? +PDF!
 
+
 #manpage automatically generated (removed by maintainer-clean)
 dist_man_MANS = %D%/recaged.6
 MAINTAINERCLEANFILES = $(dist_man_MANS)
@@ -30,4 +31,6 @@ MAINTAINERCLEANFILES = $(dist_man_MANS)
 #(first make sure the executable exists and is up to date)
 $(dist_man_MANS): $(top_srcdir)/src/recaged.cpp $(top_srcdir)/configure.ac
 	cd src && $(MAKE) $(AM_MAKEFLAGS)
+	$(MKDIR_P) %D%
 	$(HELP2MAN) -N --name="A Free Software, Futuristic, Racing Game" --version-string=$(PACKAGE_VERSION) ./recaged$(EXEEXT) -o $@
+
