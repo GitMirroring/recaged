@@ -258,10 +258,10 @@ static const struct option options[] =
 	{ "user", optional_argument, NULL, 'u' },
 	{ "installed", optional_argument, NULL, 'i' },
 	//
-	//TODO (for lua)
-	//run script.lua instead
-	//-- end of normal options, followed by lua args
-	//-- help for lua options
+	//TODO (for scheme)
+	//one [FILE] as arg: override default "rc.scm" startup script
+	//"--" to end normal (C) options, followed by script args, example:
+	//"-- help" to get options printed by the script
 	//
 	{ NULL, 0, NULL, 0 }
 };
@@ -286,8 +286,8 @@ int main (int argc, char *argv[])
 	{
 		switch(c)
 		{
-			case 'V': //data directory
-				Log_puts(1, "ReCaged " PACKAGE_VERSION " (\"" PACKAGE_CODENAME "\")\nCopyright (C) " PACKAGE_YEAR " Mats Wahlberg\n");
+			case 'V':
+				Log_puts(1, "ReCaged " PACKAGE_VERSION " \"" PACKAGE_CODENAME "\"\nCopyright (C) " PACKAGE_YEAR " Mats Wahlberg\n");
 				exit(0); //stop execution
 				break;
 
@@ -356,32 +356,42 @@ int main (int argc, char *argv[])
 				break;
 
 			default: //print help output
-				//TODO: "Usage: %s [OPTION]... -- [SCHEME OPTIONS]\n"
-				Log_puts(0, "\
-Usage: recaged [OPTION]...\n\
-  -h, --help		display help and exit\n\
-  -V, --version		display version and exit\n\
-  -c, --config FILE	load settings from FILE\n\
-  -v, --verbose		increase stdout verbosity\n\
-  -q, --quiet		decrease stdout verbosity\n\
+				//TODO: "Usage: %s [OPTION]... [SCHEME FILE] -- [SCHEME OPTIONS]\n"
+				Log_puts(0, "Usage: ");
+				Log_puts(0, argv[0]);
+				Log_puts(0, " [OPTION]...\n\
+ReCaged is a Free Software, Futuristic, Vehicular Combat Racing Game.\n\
+\n\
+Inspired by the \"Rollcage\" and \"Rollcage: Stage II\" games, it has been written\n\
+from scratch with a focus on high simulation realism and flexibility.\n\
+\n\
+Basic options:\n\
+  -h, --help            display help and exit\n\
+  -V, --version         display version and exit\n\
+  -c, --config FILE     load settings from FILE\n\
+  -v, --verbose         increase stdout verbosity\n\
+  -q, --quiet           decrease stdout verbosity\n\
 \n\
 Options for overriding window creation:\n\
-  -w, --window		render in window\n\
-  -f, --fullscreen	render in fullscreen\n\
-  -x, --width PIXELS	render with PIXELS width\n\
-  -y, --height PIXELS	render with PIXELS height\n\
+  -w, --window          render in window\n\
+  -f, --fullscreen      render in fullscreen\n\
+  -x, --width PIXELS    render with PIXELS width\n\
+  -y, --height PIXELS   render with PIXELS height\n\
 \n\
 Options for overriding normal (automatic) directory detection:\n\
-  -p[DIR], --portable[=DIR] Force \"portable\" mode: read/write all files in a\n\
-			single directory, located around the executable if not\n\
-			specified. Overrides any previous -u or -i\n\n\
-  -u[DIR], --user[=DIR]	Force \"installed\" mode: write files in home directory\n\
-			and read from home and global directories. Optionally\n\
-			overrides the user directories with the directory DIR.\n\
-			Overrides any previous -p\n\n\
-  -i[DIR], --installed[=DIR] Force \"installed\" mode: just like -u above, but\n\
-  			optionally overrides the installed directories.\n\
-			Both can be combined in order to override both paths\n");
+  -p[DIR], --portable[=DIR]\n\
+                        Force \"portable\" mode: read/write all files in a single\n\
+                        directory, located around the executable if not\n\
+                        specified. Overrides any previous -u or -i\n\n\
+  -u[DIR], --user[=DIR]\n\
+                        Force \"installed\" mode: write files in home directory\n\
+                        and read from home and global directories. Optionally\n\
+                        overrides the user directories with the directory DIR.\n\
+                        Overrides any previous -p\n\n\
+  -i[DIR], --installed[=DIR]\n\
+                        Force \"installed\" mode: just like -u above, but\n\
+                        optionally overrides the installed directories. Both\n\
+                        can be combined in order to override both paths\n");
 
 				exit(0); //stop execution
 				break;
