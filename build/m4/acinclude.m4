@@ -61,7 +61,22 @@ esac
 #make this result available for automake (certain code alterations)
 AM_CONDITIONAL([ON_W32], [test "$RC_TARGET" = "w32"])
 
-#(note: the two "if/else" checks below prevents STATIC and CONSOLE from staying
+#allows disabling of manpage (generation and installation)
+AC_ARG_ENABLE(
+	[manpage],
+	[AS_HELP_STRING([--disable-manpage],
+			[Do not generate or install manual page @<:@default=no@:>@])], [
+		if test "x$enableval" != "xno"; then
+			MANPAGE="no"
+		else
+			MANPAGE="yes"
+		fi
+		], [MANPAGE="no"] )
+
+#make accessible to doc/aminclude.am
+AM_CONDITIONAL([MANPAGE], [test "$MANPAGE" = "no"])
+
+#(note: the "if/else" checks below prevents STATIC and CONSOLE from staying
 #empty, to avoid using (IMHO) ugly looking "x$STATIC" = "xyes" tests later on)
 
 #if w32, probably wanting static linking?

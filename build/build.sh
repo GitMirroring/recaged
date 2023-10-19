@@ -25,7 +25,7 @@
 # only exists for windows builds, to help installing dependencies and building
 # an installer. It will print a usage summary when run.
 #
-# It will be extended for android builds in future versions
+# It will be extended for android (and more!) builds in future versions
 #
 
 #native or cross compiling?
@@ -96,7 +96,7 @@ w32inst)
 
 	#try building
 	echo "Running configure and make"
-	if ! ( ./configure --enable-w32static --enable-w32console --prefix="$BUILDDIR"  && make clean && make $JOBS && make install)
+	if ! ( ./configure --enable-w32static --enable-w32console --disable-manpage --prefix="$BUILDDIR"  && make clean && make $JOBS && make install)
 	then
 		echo ""
 		echo "ERROR!"
@@ -399,12 +399,23 @@ w32quick)
 	autoreconf -fvi || exit 1
 
 	echo "./configure..."
-	./configure --enable-w32static --enable-w32console || exit 1
+	./configure --enable-w32static --enable-w32console --disable-manpage || exit 1
 
 	echo ""
 	echo "Okay! Now just type \"make\" to compile! You can also do \"make $JOBS\" to increase build speed."
 	;;
 
+
+osx)
+	echo "TODO!"
+	./configure CPPFLAGS=-I/opt/local/include LDFLAGS=-L/opt/local/lib
+	echo "TODO: package it up..."
+	;;
+
+debianpkg)
+	echo  "TODO!"
+	make distdir distdir=build/debian-build/...hmm...
+	;;
 
 *)
 
