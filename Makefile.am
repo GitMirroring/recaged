@@ -22,13 +22,14 @@
 #make sure aclocal picks up m4 dir and optional flags
 ACLOCAL_AMFLAGS = -I build/m4 ${ACLOCAL_FLAGS}
 
-SUBDIRS                 = data src
+SUBDIRS                 = src
 
 #license directory... TODO: here or dist_doc_DATA? (cp entire dir by install-data-local?)
 EXTRA_DIST		= #LICENSES
 #(still keep it defined for the includes below)
 include $(top_srcdir)/build/aminclude.am
 include $(top_srcdir)/conf/aminclude.am
+include $(top_srcdir)/data/aminclude.am
 include $(top_srcdir)/doc/aminclude.am
 
 #documentation+licenses install

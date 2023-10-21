@@ -1,0 +1,119 @@
+#
+# ReCaged - a Free Software, Futuristic, Racing Game
+#
+# Copyright (C) 2012, 2014, 2015, 2023 Mats Wahlberg
+#
+# This file is part of ReCaged.
+#
+# ReCaged is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# ReCaged is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
+#
+
+
+#TODO: this list is easy to maintain (using "find"), but maybe a cleaner option
+#is to "include" an include.mk in each object dir, which just does
+#"DATAFILES+=%D%/file1 %D%/file2 ..."?
+
+#TODO: also extradist .blend files! -- include.am with them?
+
+DATADIR = $(datadir)/games/recaged
+DATAFILES = \
+	data/LICENSE.txt \
+	data/recaged.png \
+	data/misc/beachball/LICENSE.txt \
+	data/misc/beachball/sphere.mtl \
+	data/misc/beachball/sphere.obj \
+	data/misc/box/box.mtl \
+	data/misc/box/box.obj \
+	data/misc/box/carbon.png \
+	data/misc/box/object.script \
+	data/misc/box/rcx.png \
+	data/misc/box/LICENSE.txt \
+	data/misc/building/pillar.mtl \
+	data/misc/building/pillar.obj \
+	data/misc/building/LICENSE.txt \
+	data/misc/building/roof.mtl \
+	data/misc/building/roof.obj \
+	data/misc/building/wall.mtl \
+	data/misc/building/wall.obj \
+	data/misc/flipper/Flipper.mtl \
+	data/misc/flipper/Flipper.obj \
+	data/misc/flipper/LICENSE.txt \
+	data/misc/funbox/box.mtl \
+	data/misc/funbox/box.obj \
+	data/misc/funbox/LICENSE.txt \
+	data/misc/NH4/Atom1.mtl \
+	data/misc/NH4/Atom1.obj \
+	data/misc/NH4/Atom2.mtl \
+	data/misc/NH4/Atom2.obj \
+	data/misc/NH4/LICENSE.txt \
+	data/misc/pillar/Broken.mtl \
+	data/misc/pillar/Broken.obj \
+	data/misc/pillar/Pillar.mtl \
+	data/misc/pillar/Pillar.obj \
+	data/misc/pillar/LICENSE.txt \
+	data/misc/tetrahedron/model.mtl \
+	data/misc/tetrahedron/model.obj \
+	data/misc/tetrahedron/LICENSE.txt \
+	data/teams/Nemesis/cars/Venom/car.conf \
+	data/teams/Nemesis/cars/Venom/camera.conf \
+	data/teams/Nemesis/cars/Venom/geoms.lst \
+	data/teams/Nemesis/cars/Venom/LICENSE.txt \
+	data/teams/Nemesis/cars/Venom/Venom.mtl \
+	data/teams/Nemesis/cars/Venom/Venom.obj \
+	data/wheels/Reckon/wheel.mtl \
+	data/wheels/Reckon/wheel.conf \
+	data/wheels/Reckon/wheel.obj \
+	data/wheels/Reckon/LICENSE.txt \
+	data/worlds/Sandbox/tracks/Box/Box.mtl \
+	data/worlds/Sandbox/tracks/Box/Box.obj \
+	data/worlds/Sandbox/tracks/Box/Box3.mtl \
+	data/worlds/Sandbox/tracks/Box/Box3.obj \
+	data/worlds/Sandbox/tracks/Box/figure_8.road \
+	data/worlds/Sandbox/tracks/Box/geoms.lst \
+	data/worlds/Sandbox/tracks/Box/in_a_spin.road \
+	data/worlds/Sandbox/tracks/Box/objects.lst \
+	data/worlds/Sandbox/tracks/Box/ramp.obj \
+	data/worlds/Sandbox/tracks/Box/ramp.mtl \
+	data/worlds/Sandbox/tracks/Box/LICENSE.txt \
+	data/worlds/Sandbox/tracks/Box/superbowl.road \
+	data/worlds/Sandbox/tracks/Box/surfaces.mtl \
+	data/worlds/Sandbox/tracks/Box/track.conf \
+	data/worlds/Sandbox/tracks/Box/vertigo.road \
+	data/worlds/Sandbox/wheels/Slipstream/wheel.mtl \
+	data/worlds/Sandbox/wheels/Slipstream/wheel.conf \
+	data/worlds/Sandbox/wheels/Slipstream/wheel.obj \
+	data/worlds/Sandbox/wheels/Slipstream/LICENSE.txt
+
+EXTRA_DIST+=$(DATAFILES)
+
+#
+#custom, dumb versions of standard AM install-nobase_* and uninstall-nobase_*:
+#
+
+#strips the "data/" part of the paths of DATAFILE for the install paths...
+install-data-local:
+	@for f in $(DATAFILES); do \
+		DEST='$(DESTDIR)$(DATADIR)'`echo $$f | sed 's/^data//'` ; \
+		echo " $(INSTALL_DATA) -D $$f '$$DEST'" ; \
+		$(INSTALL_DATA) -D $(srcdir)/$$f "$$DEST" ; \
+	done
+
+#similar to above: deletes files with "data/" removed from path
+uninstall-local:
+	@for f in $(DATAFILES); do \
+		FILE='$(DESTDIR)$(DATADIR)'`echo $$f | sed 's/^data//'` ; \
+		echo " rm -f '$$FILE'"; \
+		rm -f "$$FILE"; \
+	done
+

@@ -68,10 +68,10 @@ AC_FUNC_ERROR_AT_LINE
 AC_FUNC_STRTOD
 AC_CHECK_FUNCS([floor memset pow sqrt strcasecmp strrchr strtol])
 
-# Custom check for additional libraries (in build/m4/acinclude.m4)
+# Custom check for additional libraries and options (in build/m4/acinclude.m4)
 RC_LIBS_CONFIG
 
-# Finally: makefiles to generate
-AC_CONFIG_FILES([Makefile data/Makefile src/Makefile])
+# Finally: Makefiles to generate
+AC_CONFIG_FILES([Makefile src/Makefile])
 
 AC_OUTPUT
