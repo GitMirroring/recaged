@@ -16,6 +16,8 @@ Makefile.in
 
 /doc/recaged.6
 
+ChangeLog.txt
+
 /aclocal.m4
 /autom4te.cache/
 

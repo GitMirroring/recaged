@@ -26,7 +26,7 @@
 #--disable-manpage to prevent building and installing (for non-unix builds)
 if MANPAGE
 dist_man_MANS = %D%/recaged.6
-MAINTAINERCLEANFILES = $(dist_man_MANS)
+MAINTAINERCLEANFILES += $(dist_man_MANS)
 
 #TODO: remove "-N" when texinfo is done
 #rebuild manpage only if main file or autoconf changes
