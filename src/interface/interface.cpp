@@ -19,6 +19,9 @@
  * along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
  */ 
 
+//Autoconf results and settings
+#include <config.h>
+
 #include <SDL/SDL.h>
 #include <GL/glew.h>
 

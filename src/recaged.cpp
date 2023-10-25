@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -18,6 +18,9 @@
  * You should have received a copy of the GNU General Public License
  * along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
  */ 
+
+//Autoconf results and settings
+#include <config.h>
 
 //Required stuff:
 #include <SDL/SDL.h>
@@ -473,7 +476,7 @@ Log_puts(1, "\
 TODO: SAVANNAH, hosting\n\n\n\
  Default track and cars can be changed in \"config/tmp_menu_selections\"\n\
  Default key bindings can be found (and changed) in \"data/profiles/default/keys.lst\"\n\
- More keys exists for debug/testing/demo, see README if you are interested.\n\n\
+ More keys exist for debug/testing/demo, see README if you are interested.\n\n\
  - See README for more info -\n\n");
 
 

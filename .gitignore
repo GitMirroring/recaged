@@ -8,6 +8,9 @@
 *.o
 .dirstamp
 
+stamp-h1
+/src/common/config.h
+
 Makefile
 Makefile.in
 
@@ -16,7 +19,7 @@ Makefile.in
 
 /doc/recaged.6
 
-ChangeLog.txt
+/ChangeLog.txt
 
 /aclocal.m4
 /autom4te.cache/

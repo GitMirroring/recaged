@@ -23,10 +23,11 @@
 
 AC_PREREQ([2.60]) #should work (and be old enough)
 AC_INIT([ReCaged], [0.8.0~git], [rcxslinger@gmail.com], [recaged], [http://recaged.net])
+AC_CONFIG_HEADERS([src/common/config.h])
 
 # Define codename and year (for title and version printout)
-AC_DEFINE([PACKAGE_CODENAME], ["The Devil's Mind is an Idle Workshop"])
-AC_DEFINE([PACKAGE_YEAR], ["2023"])
+AC_DEFINE([PACKAGE_CODENAME], ["The Devil's Mind is an Idle Workshop"], [Version codename])
+AC_DEFINE([PACKAGE_YEAR], ["2023"], [Year of copyright and release])
 
 # Try to store clutter in subdirectory
 AC_CONFIG_AUX_DIR([build/build-aux])

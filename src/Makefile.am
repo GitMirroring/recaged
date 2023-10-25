@@ -100,8 +100,10 @@ ___recaged_SOURCES = \
 		simulation/wheel.cpp \
 		simulation/wheel.hpp
 
-#a trick to make all objects recompile if Makefile gets updated (reconfigure)
-$(___recaged_OBJECTS): Makefile
+#Always recompile directory/file finder if configuration changes (in case of
+#changed --prefix, --datadir, or similar). This does not trigger when changing
+#paths by variables to "make install" - run "make clean" first if you do that!
+common/directories.o: Makefile
 
 #remove w32 files on all platforms (just in case)
 CLEANFILES = resources.rc resources.o
