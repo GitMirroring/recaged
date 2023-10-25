@@ -1,7 +1,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2014, 2015 Mats Wahlberg
+# Copyright (C) 2012, 2014, 2015, 2023 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -61,56 +61,6 @@ esac
 #make this result available for automake (certain code alterations)
 AM_CONDITIONAL([ON_W32], [test "$RC_TARGET" = "w32"])
 
-#allows disabling of manpage (generation and installation)
-AC_ARG_ENABLE(
-	[manpage],
-	[AS_HELP_STRING([--disable-manpage],
-			[Do not generate or install manual page @<:@default=no@:>@])], [
-		if test "x$enableval" != "xno"; then
-			MANPAGE="yes"
-		else
-			MANPAGE="no"
-		fi
-		], [MANPAGE="yes"] )
-
-#make accessible to doc/aminclude.am
-AM_CONDITIONAL([MANPAGE], [test "$MANPAGE" = "yes"])
-
-#allows disabling of ChangeLog.txt from git log generation
-AC_ARG_ENABLE(
-	[gitlog],
-	[AS_HELP_STRING([--disable-gitlog],
-			[Do not generate ChangeLog from git log @<:@default=no@:>@])], [
-		if test "x$enableval" != "xno"; then
-			GITLOG="yes"
-		else
-			GITLOG="no"
-		fi
-		], [GITLOG="yes"] )
-
-
-AC_MSG_CHECKING(if ChangeLog from git has been disabled)
-if test "$GITLOG" = "no"; then
-	AC_MSG_RESULT([yes, disabled by --disable-gitlog])
-else
-	AC_MSG_RESULT([no])
-
-	AC_CHECK_FILE(["$srcdir/.git"], [GITDIR="yes"], [GITDIR="no"])
-	AC_CHECK_PROG([GITEXIST], [git], "yes", "no")
-
-	AC_MSG_CHECKING(if generating ChangeLog from git)
-	if test "$GITEXIST" = "no"; then
-		AC_MSG_RESULT([no, git is missing])
-	elif test "$GITDIR" = "no"; then
-		AC_MSG_RESULT([no, .git directory missing])
-	else
-		AC_MSG_RESULT([yes])
-fi
-
-fi
-
-#make accessible to top Makefile
-AM_CONDITIONAL([GITLOG], [test "$GITLOG" = "yes" -a "$GITEXIST" = "yes" -a "$GITDIR" = "yes"])
 
 
 #(note: the "if/else" checks below prevents STATIC and CONSOLE from staying

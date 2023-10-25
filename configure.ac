@@ -68,10 +68,22 @@ AC_FUNC_ERROR_AT_LINE
 AC_FUNC_STRTOD
 AC_CHECK_FUNCS([floor memset pow sqrt strcasecmp strrchr strtol])
 
-# Custom check for additional libraries and options (in build/m4/acinclude.m4)
+# Custom checks for additional libraries and options (see build/m4/)
+RC_OPTIONS
 RC_LIBS_CONFIG
 
 # Finally: Makefiles to generate
 AC_CONFIG_FILES([Makefile src/Makefile])
 
 AC_OUTPUT
+
+echo ""
+echo "Configuration details:"
+echo "  Prefix:               $prefix"
+echo "  Build system:         $build"
+echo "  Host  system:         $host"
+echo "  Target evil/quirks:   $RC_TARGET"
+echo "  Generate Manual page: $MANPAGE"
+echo "  Generate ChangeLog:   $GITLOG"
+echo "  Static linking (w32): $STATIC"
+echo "  Console output (w32): $CONSOLE"
