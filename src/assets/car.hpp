@@ -253,7 +253,7 @@ const struct Camera_Conf camera_conf_defaults = {
 	0},
 	//2:
 	{{0,5,1.5},
-	{0,0,2}, {0,-10,0.5},
+	{0,0,2}, {0,-6,0.5},
 	false,
 	0, 0,
 	500,
