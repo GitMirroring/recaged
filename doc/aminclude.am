@@ -34,7 +34,7 @@ MAINTAINERCLEANFILES += $(dist_man_MANS)
 $(dist_man_MANS): $(top_srcdir)/src/recaged.cpp $(top_srcdir)/configure.ac
 	cd src && $(MAKE) $(AM_MAKEFLAGS)
 	$(MKDIR_P) %D%
-	$(HELP2MAN) -N --name="A Free Software, Futuristic, Racing Game" --version-string=$(PACKAGE_VERSION) ./recaged$(EXEEXT) -o $@
+	$(HELP2MAN) -s 6 -N --name="A Free Software, Futuristic, Racing Game" --version-string=$(PACKAGE_VERSION) ./recaged$(EXEEXT) -o $@
 
 endif
 
