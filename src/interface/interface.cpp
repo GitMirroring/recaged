@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -243,7 +243,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	}
 
 	//set title:
-	SDL_WM_SetCaption ("ReCaged " PACKAGE_VERSION " (\"" PACKAGE_CODENAME "\")", "ReCaged");
+	SDL_WM_SetCaption ("ReCaged " PACKAGE_VERSION, "ReCaged");
 
 	//TODO: set icon (SDL_WM_SetIcon, from embedded into the executable?)
 
