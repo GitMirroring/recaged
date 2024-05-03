@@ -1,7 +1,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2023 Mats Wahlberg
+# Copyright (C) 2023, 2024 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -27,6 +27,24 @@
 
 AC_DEFUN([RC_OPTIONS],
 [
+
+#allows disabling of manpage (generation and installation)
+AC_ARG_ENABLE(
+	[color],
+	[AS_HELP_STRING([--disable-logcolor],
+			[Disable color output to terminal @<:@default=no@:>@])], [
+		if test "x$enableval" != "xno"; then
+			LOGCOLOR="yes"
+		else
+			LOGCOLOR="no"
+		fi
+		], [LOGCOLOR="yes"] )
+
+#provide define to code if true
+if test "$LOGCOLOR" = "yes"; then
+	AC_DEFINE([LOGCOLOR], [1], [Print program log in color])
+fi
+
 
 #allows disabling of manpage (generation and installation)
 AC_ARG_ENABLE(

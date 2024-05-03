@@ -3,7 +3,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2013, 2014, 2015, 2023 Mats Wahlberg
+# Copyright (C) 2012, 2013, 2014, 2015, 2023, 2024 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -27,7 +27,7 @@ AC_CONFIG_HEADERS([src/common/config.h])
 
 # Define codename and year (for title and version printout)
 AC_DEFINE([PACKAGE_CODENAME], ["The Devil's Mind is an Idle Workshop"], [Version codename])
-AC_DEFINE([PACKAGE_YEAR], ["2023"], [Year of copyright and release])
+AC_DEFINE([PACKAGE_YEAR], ["2024"], [Year of copyright and release])
 
 # Try to store clutter in subdirectory
 AC_CONFIG_AUX_DIR([build/build-aux])
@@ -84,6 +84,7 @@ echo "  Prefix:               $prefix"
 echo "  Build system:         $build"
 echo "  Host  system:         $host"
 echo "  Target evil/quirks:   $RC_TARGET"
+echo "  Print log in color:   $LOGCOLOR"
 echo "  Generate Manual page: $MANPAGE"
 echo "  Generate ChangeLog:   $GITLOG"
 echo "  Static linking (w32): $STATIC"

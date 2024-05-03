@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2023, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -19,24 +19,84 @@
  * along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
  */ 
 
+//Autoconf results and settings
+#include <config.h>
+
 #include <stdarg.h>
 #include <SDL/SDL_mutex.h>
 #include "internal.hpp"
 #include "log.hpp"
 
+//for message box (and terminal colours if enabled) on windows
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #endif
 
 //default
-int stdout_verbosity = 1;
-bool logram = true;
-FILE *logfile = NULL;
-char *logbuffer=NULL;
-size_t bufferpos=0;
-size_t buffersize=0;
-SDL_mutex *logmutex = NULL;
+static int stdout_verbosity = 1;
+static bool logram = true;
+static FILE *logfile = NULL;
+static char *logbuffer=NULL;
+static size_t bufferpos=0;
+static size_t buffersize=0;
+static SDL_mutex *logmutex = NULL;
+
+//verbosity indicators
+static const char *indicator[] = {"\nERROR: ", "\n=> ", "-> ", " * "};
+
+#ifdef LOGCOLOR
+#ifdef _WIN32
+static HANDLE hConsole;
+static WORD origattributes;
+#else
+static bool stdcolor = false;
+static bool errcolor = false;
+#endif
+
+/*
+ * Potential colour choices:
+ * ERROR   (level=-1): red+underline
+ * WARNING (TODO!!!):  yellow+underline/bold (TODO: 4;33 or 1;33)
+ * MAJOR   (level=0):  light blue or dark blue
+ * MINOR   (level=1):  green
+ * DETAILS (level=2):  grey
+ */
+
+#ifdef _WIN32
+static const WORD palette[] = {FOREGROUND_RED, FOREGROUND_GREEN|FOREGROUND_BLUE|FOREGROUND_INDENSITY, FOREGROUND_GREEN, FOREGROUND_INTENSITY};
+#else
+static const char *palette[] = {"\033[0;4;31m", "\033[0;1;36m", "\033[0;32m", "\033[0;2;37m"};
+
+//verbosity colours:
+//31 = red
+//32 = green
+//33 = orange (yellow)
+//34 = blue
+//35 = purple
+//36 = cyan
+//37 = grey
+//90 = dark grey
+//91 = light red
+//92 = light green
+//93 = yellow
+//94 = light blue
+//95 = light purple
+//96 = turquoise
+
+//modifiers:
+//0 	Reset
+//1 	Bold
+//2 	Faint
+//3 	Italic
+//4 	Underline
+//5 	Slow blink
+//6 	Rapid blink
+//...
+
+#endif
+#endif
+
 
 //assume always called from a logging function (so mutex locked)
 //size:minimum free space required (without \0), 0=increase by LOG_BUFFER_SIZE
@@ -76,6 +136,24 @@ void Log_Init()
 
 	logmutex = SDL_CreateMutex();
 
+	//enable colour output if true terminal output
+#ifdef LOGCOLOR
+#ifdef _WIN32
+	//TODO: always assume true on w32
+	hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+	//store original terminal settings
+	CONSOLE_SCREEN_BUFFER_INFO info;
+	GetConsoleScreenBufferInfo(hConsole, &info);
+	origattributes = info.wAttributes;
+#else
+	//could probably assign directly, but technically different types...
+	stdcolor=isatty(STDOUT_FILENO)? true: false;
+	errcolor=isatty(STDERR_FILENO)? true: false;
+
+	//TODO: should probably check errno...
+#endif
+#endif
+
 	Log_RAM(true);
 	Log_Add(2, "Enabled logging system");
 }
@@ -88,6 +166,20 @@ void Log_Quit()
 
 	if (logbuffer)
 		delete[] logbuffer;
+
+	//reset terminal colours
+#ifdef LOGCOLOR
+#ifdef _WIN32
+	SetConsoleTextAttribute(hConsole, origattributes);
+#else
+	if (stdcolor) {
+		fputs("\033[0m", stdout);
+	}
+	if (errcolor) {
+		fputs("\033[0m", stderr);
+	}
+#endif
+#endif
 
 	SDL_DestroyMutex(logmutex);
 }
@@ -147,9 +239,6 @@ void Log_Change_Verbosity(int v)
 		stdout_verbosity=2;
 }
 
-//verbosity indicators (MUST have strlen 3!)
-const char *indicator[] = {"\nERROR: ", "\n=> ", " > ", " * "};
-
 //annoy the user on windoze, empty macro otherwise
 #ifdef _WIN32
 #define W32ERROR() MessageBoxA(NULL, "ERROR DURING LOG OUTPUT GENERATION!", "Error!", MB_ICONERROR | MB_OK);
@@ -192,6 +281,23 @@ const char *indicator[] = {"\nERROR: ", "\n=> ", " > ", " * "};
 		IncreaseBuffer(0); \
 	}
 
+//text colors if not disabled
+#ifdef LOGCOLOR
+
+#ifdef _WIN32
+#define STDCOLOR SetConsoleTextAttribute(hConsole, palette[level+1]);
+#define ERRCOLOR SetConsoleTextAttribute(hConsole, palette[level+1]);
+#else
+#define STDCOLOR if (stdcolor) fputs(palette[level+1], stdout);
+#define ERRCOLOR if (errcolor) fputs(palette[level+1], stderr);
+#endif
+
+#else
+#define STDCOLOR
+#define ERRCOLOR
+#endif
+
+
 
 //print log message - if it's below or equal to the current verbosity level
 void Log_Add (int level, const char *text, ...)
@@ -201,7 +307,7 @@ void Log_Add (int level, const char *text, ...)
 	{
 		SDL_mutexP(logmutex); //make sure no conflicts
 
-		 //reset buffer position if not logging to ram
+		//reset buffer position if not logging to ram
 		if (!logram)
 			bufferpos=0;
 
@@ -230,25 +336,31 @@ void Log_Add (int level, const char *text, ...)
 		//special case
 		if (level == -1)
 		{
+			ERRCOLOR
 			//write to stderr instead of stdout (+some newlines to
 			//make it visible)
 			fputs(logbuffer+entry, stderr);
+
+
 #ifdef _WIN32
 			//and annoy the user on windoze
 			//don't want the newlines in beginning and end...
-			logbuffer[bufferpos]='\0'; //replace \n with \0
+			logbuffer[bufferpos]='\0'; //replace \n with \0...
 			MessageBoxA(NULL, logbuffer+entry+1, "Error!", MB_ICONERROR | MB_OK);
-			logbuffer[bufferpos]='\n'; //and put back
+			logbuffer[bufferpos]='\n'; //...and put back
 #endif
 		}
 		else if (level <=stdout_verbosity) //normal case, if high enough verbosity
+		{
+			STDCOLOR
 			fputs(logbuffer+entry, stdout);
+		}
 
 		SDL_mutexV(logmutex); //ok
 	}
 }
 
-//just wrappers:
+//two simple wrappers:
 void Log_printf (int level, const char *text, ...)
 {
 	if (logram || logfile || level <= stdout_verbosity)
@@ -264,26 +376,44 @@ void Log_printf (int level, const char *text, ...)
 
 		ARGPARSE();
 
-		if (logfile) fputs(logbuffer+entry, logfile);
-		if (level == -1) fputs(logbuffer+entry, stderr);
-		else if (level <=stdout_verbosity) fputs(logbuffer+entry, stdout);
+		if (logfile)
+			fputs(logbuffer+entry, logfile);
+
+		if (level == -1) {
+			ERRCOLOR
+			fputs(logbuffer+entry, stderr);
+		}
+		else if (level <=stdout_verbosity) {
+			STDCOLOR
+			fputs(logbuffer+entry, stdout);
+		}
 		SDL_mutexV(logmutex);
 	}
 }
 
+//prints without verbosity indicator
 void Log_puts (int level, const char *text)
 {
+	//no need to check "logram || logfile || level <= stdout_verbosity" - will not use costly ARGPARSE()
 	SDL_mutexP(logmutex);
 	if (logfile) fputs(text, logfile);
-	if (logram) //just append to buffer
+	if (logram) //just append to buffer (replicated part of ARGPARSE())
 	{
 		int l=strlen(text)+1; //size (with NULL)
 		IncreaseBuffer(l);
 		memcpy(logbuffer+bufferpos, text, sizeof(char)*l);
 		UPDATEPOS();
 	}
-	if (level == -1) fputs(logbuffer, stderr);
-	else if (level <= stdout_verbosity) fputs(text, stdout);
+
+	if (level == -1) {
+		ERRCOLOR
+		fputs(text, stderr);
+	}
+	else if (level <= stdout_verbosity) {
+		STDCOLOR
+		fputs(text, stdout);
+	}
+
 	SDL_mutexV(logmutex);
 }
 
