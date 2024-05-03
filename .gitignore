@@ -27,3 +27,4 @@ Makefile.in
 /config.log
 /config.status
 /configure
+/src/common/config.h.in
