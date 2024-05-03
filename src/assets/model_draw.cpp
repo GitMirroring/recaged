@@ -213,7 +213,7 @@ Model_Draw *Model_Draw::Quick_Load_Conf(const char *path, const char *file)
 		return NULL;
 
 	//if we got no filename from the conf, nothing more to do
-	if (!modelconf.model)
+	if (modelconf.model[0]=='\0')
 	{
 		Log_Add(2, "WARNING: could not find model filename in conf \"%s\"", conf);
 		return NULL;
