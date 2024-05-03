@@ -67,7 +67,7 @@ struct Material_Float
 //specialized trimesh classes:
 
 //for rendering (node) generation
-#define DEFAULT_VBO_SIZE 4194304 //usual size for trimesh VBOs
+#define DEFAULT_VBO_SIZE 2097152 //minimum size for trimesh VBOs
 class Model_Draw: public Assets
 {
 	public:
