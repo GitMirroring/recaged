@@ -1,7 +1,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2015, 2023 Mats Wahlberg
+# Copyright (C) 2012, 2015, 2023, 2024 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -51,7 +51,7 @@ nobase_dist_doc_DATA =	AUTHORS.txt LICENSE.txt NEWS.txt \
 if GITLOG
 ChangeLog.txt: $(srcdir)/.git/logs/HEAD
 	@echo "Generating '$@' using git log"
-	@(echo " Copyright (C) 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2023 Mats Wahlberg"; \
+	@(echo " Copyright (C) 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2023, 2024 Mats Wahlberg"; \
 	echo " Copying and distribution of this file, with or without modification,"; \
 	echo " are permitted in any medium without royalty provided the copyright"; \
 	echo " notice and this notice are preserved. This file is offered as-is,"; \
