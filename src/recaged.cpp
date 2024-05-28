@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -291,7 +291,8 @@ int main (int argc, char *argv[])
 		{
 			case 'V':
 				Log_puts(1, "ReCaged " PACKAGE_VERSION " \"" PACKAGE_CODENAME "\"\nCopyright (C) " PACKAGE_YEAR " Mats Wahlberg\n");
-				exit(0); //stop execution
+				Log_Quit();
+				return 0; //stop execution
 				break;
 
 			case 'c':
@@ -321,7 +322,8 @@ int main (int argc, char *argv[])
 				if (xres <= 0)
 				{
 					Log_Add(-1, "Window width requires a positive integer");
-					exit(-1);
+					Log_Quit();
+					return -1;
 				}
 				break;
 
@@ -330,7 +332,8 @@ int main (int argc, char *argv[])
 				if (yres <= 0)
 				{
 					Log_Add(-1, "Window height requires a positive integer");
-					exit(-1);
+					Log_Quit();
+					return -1;
 				}
 				break;
 
@@ -396,24 +399,28 @@ Options for overriding normal (automatic) directory detection:\n\
                         optionally overrides the installed directories. Both\n\
                         can be combined in order to override both paths\n");
 
-				exit(0); //stop execution
+				Log_Quit();
+				return 0;
 				break;
 		}
 	}
 
 	//welcome message
-	Log_puts(0, "\n  -=[ Welcome to ReCaged version " PACKAGE_VERSION " (\"" PACKAGE_CODENAME "\") ]=-\n\n");
+	Log_puts(0, "\n  -=[ ReCaged version " PACKAGE_VERSION " (\"" PACKAGE_CODENAME "\") ]=-\n\n");
 
 	//start SDL (also init timers when at it)
 	if (SDL_Init(SDL_INIT_TIMER))
 	{
 		Log_Add(-1, "Could not initiate SDL: \"%s\"", SDL_GetError());
+		Log_Quit();
 		return -1;
 	}
 
 	//unlikely to fail, but still possible (if incorrect path overriding or something)
-	if (!Directories::Init(argv[0], inst_force, port_force, inst_overr, user_overr, port_overr))
+	if (!Directories::Init(argv[0], inst_force, port_force, inst_overr, user_overr, port_overr)) {
+		Log_Quit();
 		return -1;
+	}
 
 	//for finding some files
 	Directories dirs;
@@ -444,7 +451,7 @@ Options for overriding normal (automatic) directory detection:\n\
 	//update log verbosity according to settings in conf _and_ any arguments)
 	Log_Change_Verbosity((internal.verbosity-1));
 
-	Log_puts(0, " ReCaged is copyright (C) " PACKAGE_YEAR " Mats Wahlberg\n");
+	Log_puts(0, " ReCaged is Copyright (C) " PACKAGE_YEAR " Mats Wahlberg\n");
 
 Log_puts(1, "\
 \n\
@@ -461,23 +468,25 @@ Log_puts(1, "\
  You should have received a copy of the GNU General Public License\n\
  along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.\n\
 \n\n\
-				-=[ Credits ]=-\n\n\
-  * Mats Wahlberg (\"Slinger\")		-	Creator/developer + development 3D models\n\
-  * K.Mac				-	Extensive testing, hacks and new ideas\n\
-  * MeAkaJon				-	Creating the original project homepage\n\
-  * Spontificus				-	Hacks, fixes, move to C++, git and new website\n\
-  * MoruganKodi/コディ[KODI]		-	Many High Detail 3D models for cars and tracks\n\
-  * orgyia				-	Testing, scramble-like test track\n\
-  * You (yes, you)			-	For being interested and trying ReCaged!\n\
-\n		-=[ Other Projects that made ReCaged possible ]=-\n\n\
-  * Free Software Foundation		-	\"Free Software, Free Society\"\n\
-  * The GNU Project			-	Developing a Free OS\n\
-  * TuxFamily				-	Amazingly generous hosting for the project!\n\
-TODO: SAVANNAH, hosting\n\n\n\
- Default track and cars can be changed in \"config/tmp_menu_selections\"\n\
- Default key bindings can be found (and changed) in \"data/profiles/default/keys.lst\"\n\
- More keys exist for debug/testing/demo, see README if you are interested.\n\n\
- - See README for more info -\n\n");
+                          -=[ Credits ]=-\n\n\
+  * Mats Wahlberg (\"Slinger\")    -    Creation, development and simple 3D models\n\
+  * K.Mac                        -    Extensive testing, hacks and new ideas\n\
+  * MeAkaJon                     -    Creating the original project homepage\n\
+  * Spontificus                  -    Hacks, fixes, guidance on git and new URL\n\
+  * MoruganKodi/コディ[KODI]     -    Many Highly Detailed 3D models\n\
+  * orgyia                       -    Testing and Scramble-like test track\n\
+  * You (yes, you)               -    For being interested and trying ReCaged!\n\n\
+         -=[ Other Projects that made ReCaged possible ]=-\n\n\
+  * Free Software Foundation     -    \"Free Software, Free Society\"\n\
+  * The GNU Project              -    Developing a Free OS\n\
+  * GNU Savannah                 -    Code hosting and distribution\n\
+  * TuxFamily                    -    Generous hosting for website\n\
+\n\n\
+ Default track and cars can be changed in \"conf/tmp_menu_selections\" and key\n\
+ bindings are defined in \"conf/profiles/default/keys.lst\". More keys exist for\n\
+ debug/testing/demo (try W,A,S,D and F1-F12).\n");
+
+Log_puts(0, "\n - See README for more info -\n\n");
 
 
 
@@ -485,37 +494,39 @@ TODO: SAVANNAH, hosting\n\n\n\
 	Log_Add(1, "Loading...");
 
 	//initiate interface
-	if (!Interface_Init(window, fullscreen, xres, yres))
+	if (!Interface_Init(window, fullscreen, xres, yres)) {
+		Log_Quit();
 		return -1;
+	}
 
 	//
 	//TODO: there should be menus here, but menu/osd system is not implemented yet... also:
 	//on failure, recaged should not just terminate but instead abort the race and warn the user
-	if (!tmp_menus())
-	{
+	if (!tmp_menus()) {
 		Log_Add(-1, "One or more errors, can not start!");
+		Log_Quit();
 		return -1; //just quit if failure
 	}
 	//
 
 	//might be interesting
-	Log_puts(1, "\n\n   <[ Info ]>\n");
-	Log_Add(1, "Startup time:		%ums", starttime);
-	Log_Add(1, "Race time:			%ums", racetime);
+	Log_puts(1, "\n\n                           -=[ Info ]=-\n\n");
+	Log_printf(1, "  Startup time:               %ums\n", starttime);
+	Log_printf(1, "  Race time:                  %ums\n", racetime);
 
-	Log_Add(1, "Average simulations/second:	%u steps/second (%u total steps)",
-						(1000*simulation_thread.count)/racetime,
-						simulation_thread.count);
+	Log_printf(1, "  Average simulations/second: %u steps/second (%u total steps)\n",
+			(1000*simulation_thread.count)/racetime,
+			simulation_thread.count);
 
-	Log_Add(1, "Simulation lag:		%ums, %u steps (%u%% of total steps)",
-						simulation_thread.lag_time, simulation_thread.lag_count,
-						(100*simulation_thread.lag_count)/simulation_thread.count);
+	Log_printf(1, "  Simulation lag:             %ums, %u steps (%u%% of total steps)\n",
+			simulation_thread.lag_time, simulation_thread.lag_count,
+			(100*simulation_thread.lag_count)/simulation_thread.count);
 
-	Log_Add(1, "Average frames/second:	%u FPS (%u%% of simulation steps)",
-						(1000*interface_thread.count)/racetime,
-						(100*interface_thread.count)/simulation_thread.count);
+	Log_printf(1, "  Average frames/second:      %u FPS (%u%% of simulation steps)\n",
+			(1000*interface_thread.count)/racetime,
+			(100*interface_thread.count)/simulation_thread.count);
 
-	Log_puts(1, "\n Bye!\n\n");
+	Log_puts(0, "\n Bye!\n\n");
 
 	//close
 	Directories::Quit();
