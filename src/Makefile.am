@@ -21,7 +21,7 @@
 
 
 #compiler flags
-AM_CPPFLAGS =	$(RC_FLAGS) -Wall \
+AM_CPPFLAGS =	$(RC_FLAGS) -Wall -Wformat-security \
 		-DDATADIR='"$(datadir)/games/recaged/"' \
 		-DCONFDIR='"$(sysconfdir)/xdg/recaged/"'
 
