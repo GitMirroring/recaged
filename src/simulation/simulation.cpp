@@ -43,7 +43,7 @@
 
 bool Simulation_Init(void)
 {
-	Log_Add(0, "Initiating simulation");
+	Log_Add(0, "Initializing simulation");
 	if (!dInitODE2(0))
 	{
 		Log_Add(-1, "Could not initiate ODE!");
