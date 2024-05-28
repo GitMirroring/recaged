@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -233,7 +233,7 @@ bool Interface_Splash(const char *file, int screenx, int screeny)
 
 bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 {
-	Log_Add(0, "Initiating interface");
+	Log_Add(0, "Initializing interface");
 
 	//initiate sdl
 	if (SDL_InitSubSystem (SDL_INIT_VIDEO | SDL_INIT_JOYSTICK))
@@ -243,7 +243,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	}
 
 	//set title:
-	SDL_WM_SetCaption ("ReCaged " PACKAGE_VERSION, "ReCaged");
+	SDL_WM_SetCaption ("ReCaged  " PACKAGE_VERSION "  \"" PACKAGE_CODENAME "\"", "ReCaged");
 
 	//TODO: set icon (SDL_WM_SetIcon, from embedded into the executable?)
 
@@ -314,23 +314,36 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	}
 
 	//check if graphics is good enough
-	if (glewInit() == GLEW_OK)
+	if (glewInit() != GLEW_OK)
 	{
-		//not 1.5
-		if (!GLEW_VERSION_1_5)
-		{
-			//should check ARB extensions if GL<1.5, but since this only affects old
-			//systems (the 1.5 standard was released in 2003), I'll ignore it...
-			Log_Add(-1, "You need OpenGL version 1.5 or later. Your version is: \"%s\"", glGetString(GL_VERSION));
-			//TODO: Log_Add "Or GL 1.? with extensions: EXT_?
-			//(yes/no), EXT_? (yes/no) etc..."
+		Log_Add(-1, "Could not initialize GLEW");
+		return false;
+	}
+
+	//not 1.5
+	if (!GLEW_VERSION_1_5)
+	{
+		if (GLEW_ARB_vertex_buffer_object) {
+			Log_Add(1, "GL is below 1.5, but GL_ARB_vertex_buffer_object exists. Remapping functions");
+
+			//GLEW does not support aliasing automatically, guess I'll have to do this myself
+			glBindBuffer = glBindBufferARB;
+			glBufferData = glBufferDataARB;
+			glBufferSubData = glBufferSubDataARB;
+			glDeleteBuffers = glDeleteBuffersARB;
+			glGenBuffers = glGenBuffersARB;
+			glGetBufferParameteriv = glGetBufferParameterivARB;
+			glGetBufferPointerv = glGetBufferPointervARB;
+			glGetBufferSubData = glGetBufferSubDataARB;
+			glIsBuffer = glIsBufferARB;
+			glMapBuffer = glMapBufferARB;
+			glUnmapBuffer = glUnmapBufferARB;
+		}
+		else {
+			//TODO
+			Log_Add(-1, "You do not have OpenGL 1.5 (and no GL_ARB_vertex_buffer_object extension). Your GL version is: \"%s\"", glGetString(GL_VERSION));
 			return false;
 		}
-	}
-	else
-	{
-		Log_Add(-1, "Could not initiate GLEW");
-		return false;
 	}
 
 	//hide cursor
