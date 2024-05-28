@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2012, 2013, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2012, 2013, 2014, 2015, 2023, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -35,7 +35,46 @@
 //Note: Wont realloc this! I've HAD IT with the crap doze api and its bugs!
 //(example: GetModuleFileName on xp/2k: doesn't return buffer-size errors, and
 //forgets NULL termination of the string it returns...)
+
+//gets a path from a key->subkey->name value in registry, NULL if fails
+char *RegToPath(HKEY key, const char *subkey, const char *name) {
+	char *path = NULL;
+
+	HKEY hKey;
+	if (RegOpenKeyExA(key, subkey, 0, KEY_QUERY_VALUE, &hKey) == ERROR_SUCCESS)
+	{
+		path = new char[W32BUFSIZE];
+		unsigned long type;
+		unsigned long size=W32BUFSIZE;
+		if (RegQueryValueExA(hKey, name, NULL, &type, (LPBYTE) path, &size) == ERROR_SUCCESS)
+		{
+			if (type == REG_SZ) //should be safe...
+			{
+				path[W32BUFSIZE-1]='\0'; //just in case registry reading is insane as well...
+				//in case reg str ends with one or more (back-)slashes, remove them
+				int pos;
+				//start at '\0' in end, and go left until last (back)slash
+				for (pos=strlen(path); pos>0 && (path[pos-1]=='/' || path[pos-1]=='\\'); --pos);
+
+				//pos will be valid in any case
+				path[pos]='\0';
+			}
+			else //wont be needing this any more...
+			{
+				delete[] path;
+				path=NULL;
+			}
+		}
+		RegCloseKey(hKey); //no function with A suffix here
+	}
+
+	return path;
+}
+
+
 #endif
+
+
 
 #include "directories.hpp"
 #include "common/log.hpp"
@@ -343,8 +382,8 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 	bool found=true; //true if found both data+conf, assumed true until otherwise
 
 #ifdef _WIN32
-	char *w32buf=NULL;
-	char *path=NULL;
+	char *w32regpath=NULL;
+	char *w32modpath=NULL;
 #endif
 
 	if (installed_override || portable_override) //no need to search, user provided
@@ -366,14 +405,14 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 	{
 		int pos; //find from the right
 #ifdef _WIN32
-		w32buf = new char[W32BUFSIZE];
+		char *w32buf = new char[W32BUFSIZE];
 		const char *wstr;
 
 		//try w32 api thing first, but arg0 if not working
 		if (GetModuleFileNameA(NULL, w32buf, W32BUFSIZE) != 0) //OK
 		{
 			Log_Add(2, "Path to program retrieved from w32 crap");
-			w32buf[W32BUFSIZE-1]='\0'; //in case of insanity (see line 36 above)
+			w32buf[W32BUFSIZE-1]='\0'; //in case of insanity (see line 35 above)
 			wstr=w32buf;
 		}
 		else //failure...
@@ -398,21 +437,29 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 		else //found
 		{
 #ifdef _WIN32
-			path = new char[pos+1];
-			memcpy(path, wstr, sizeof(char)*pos);
+			w32modpath = new char[pos+1];
+			memcpy(w32modpath, wstr, sizeof(char)*pos);
+			delete[] w32buf;
+			char *path=w32modpath;
 #else
 			char path[pos+1]; //room for s[0],s[1],s[2],...,s[pos-1],'\0'
 			memcpy(path, arg0, sizeof(char)*pos);
 #endif
-			path[pos]='\0';
-			if (	(Try_Set_Path(&inst_data, READ, path, "data") &&
-				Try_Set_Path(&inst_conf, READ, path, "conf")) ||
-				(Try_Set_Path(&inst_data, READ, path, "../data") &&
-				Try_Set_Path(&inst_conf, READ, path, "../conf")) )
+			path[pos]='\0'; //make sure terminating string (+cut of potential remaining path)
+
+			//the real stuff to check:
+			if (
+					//1) is data AND conf dirs next to executable?
+					(Try_Set_Path(&inst_data, READ, path, "data") &&
+					 Try_Set_Path(&inst_conf, READ, path, "conf")) ||
+
+					//2) OR data AND conf in directory just above?
+					(Try_Set_Path(&inst_data, READ, path, "../data") &&
+					 Try_Set_Path(&inst_conf, READ, path, "../conf")) )
 				Log_Add(2, "Installed directories located around the executable");
 			else
 			{
-				Log_Add(0, "Found no installed directories around the executable");
+				Log_Add(2, "Found no installed directories around the executable");
 				found=false;
 			}
 		}
@@ -420,6 +467,8 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 
 #ifdef _WIN32
 	//try to get path to installed dir from registry
+	w32regpath = RegToPath(HKEY_LOCAL_MACHINE, "SOFTWARE\\ReCaged", "Installed");
+	/*
 	HKEY hKey;
 	if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\ReCaged", 0, KEY_QUERY_VALUE, &hKey) == ERROR_SUCCESS)
 	{
@@ -454,14 +503,15 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 		delete[] w32buf;
 		w32buf = NULL;
 	}
+	*/
 
-	if (!w32buf)
+	if (!w32regpath)
 		Log_Add(2, "No registry string found for path to installed copy (probably not installed)");
 
 	//found a (possibly writeable) path, and if not forcing portable mode: check if matches registry (if so, don't write there)
 	if (found && !portable_force)
 	{
-		if (w32buf && strcasecmp(w32buf, path) == 0)
+		if (w32regpath && w32modpath && strcasecmp(w32regpath, w32modpath) == 0)
 		{
 			Log_Add(1, "Path to program matches registry string, running in installed mode");
 			found = false;
@@ -476,8 +526,8 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 			Try_Set_Path(&inst_conf, READ, CONFDIR, "") )
 			Log_Add(2, "Installed directories as specified during build configuration");
 #ifdef _WIN32
-		else if (w32buf	&&	Try_Set_Path(&inst_data, READ, w32buf, "data") &&
-					Try_Set_Path(&inst_conf, READ, w32buf, "conf") )
+		else if (w32regpath 	&& Try_Set_Path(&inst_data, READ, w32regpath, "data")
+					&& Try_Set_Path(&inst_conf, READ, w32regpath, "conf") )
 			Log_Add(2, "Installed directories as specified during installation (from registry)");
 		else if (	(Try_Set_Path(&inst_data, READ, "data", "") &&
 				Try_Set_Path(&inst_conf, READ, "conf", "")) ||
@@ -496,10 +546,11 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 	}
 
 #ifdef _WIN32
-	if (w32buf)
-		delete[] w32buf;
-	if (path)
-		delete[] path;
+	//clean upp any remaining string allocations
+	if (w32regpath)
+		delete[] w32regpath;
+	if (w32modpath)
+		delete[] w32modpath;
 #endif
 
 	//NOTE: if found==true then both installed data+conf directories exists and aren't
@@ -550,15 +601,16 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 	//did exist in not obvious read-only location, but no write access: was required for portable mode...
 	else if (found && portable_force)
 	{
-		Log_Add(-1, "Portable mode forced, but no write access to directories around executable");
+		Log_Add(-1, "Portable mode forced, but no write access to directories around executable!");
 		return false;
 	}
 	else
 		Log_Add(2, "Installed directories are read-only, finding user directories");
 
-	//user config
+	//forced user directory
 	if (user_override)
 	{
+		//user conf
 		if (Try_Set_Path(&user_conf, WRITE, user_override, "conf"))
 			Log_Add(1, "Alternate path to user directory specified (for config)");
 		else
@@ -566,15 +618,49 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 			Log_Add(-1, "Overriding path to user directory (\"%s\") is incorrect (for config)", user_override);
 			return false;
 		}
+
+
+		//user data
+		if (Try_Set_Path(&user_data, WRITE, user_override, "data"))
+			Log_Add(1, "Alternate path to user directory specified (for data)");
+		else
+		{
+			Log_Add(-1, "Overriding path to user directory (\"%s\") is incorrect (for data)", user_override);
+			return false;
+		}
+
+
+		//user cache
+		if (Try_Set_Path(&user_cache, WRITE, user_override, "cache"))
+			Log_Add(1, "Alternate path to user directory specified (for cache)");
+		else
+		{
+			Log_Add(-1, "Overriding path to user directory (\"%s\") is incorrect (for cache)", user_override);
+			return false;
+		}
 	}
+	//not forced user directory
 	else
 	{
+#ifdef _WIN32
+		//on windows, try figure out path to user's "My Documents" 
+		char *w32mydocs=NULL;
+		//yes, this is not a recommended way of getting it, but it's the only one that
+		//works across all different versions of windows.
+		//TODO: replace with "SHGetFolderPath(NULL,CSIDL_PERSONAL,NULL,0,   result);" in the future!
+		w32regpath = RegToPath(HKEY_CURRENT_USER, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", "Personal");
+		if (w32regpath) //ok
+			w32mydocs=w32regpath;
+		else //fallback to user home dir
+			w32mydocs=getenv("USERPROFILE");
+#endif
+		//user conf
 		if ( (var=getenv("XDG_CONFIG_HOME")) && Try_Set_Path(&user_conf, WRITE, var, "recaged") )
 			Log_Add(2, "XDG path to user config directory");
 		else if ( (var=getenv("HOME")) && Try_Set_Path(&user_conf, WRITE, var, ".config/recaged") )
 			Log_Add(2, "Fallback path to user config directory (HOME)");
 #ifdef _WIN32
-		else if ( (var=getenv("USERPROFILE")) && Try_Set_Path(&user_conf, WRITE, var, "recaged/conf") )
+		else if ( w32mydocs && Try_Set_Path(&user_conf, WRITE, w32mydocs, "My Games/ReCaged/conf") )
 			Log_Add(2, "Fallback, \"native\", path to user config directory (USERPROFILE)");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_conf, WRITE, var, "/recaged/conf"))
 			Log_Add(0, "WARNING: found no suitable user config directory, using temporary directory instead!");
@@ -584,27 +670,15 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 #endif
 		else
 			Log_Add(0, "WARNING: found NO user config directory!");
-	}
 
-	//user data
-	if (user_override)
-	{
-		if (Try_Set_Path(&user_data, WRITE, user_override, "data"))
-			Log_Add(1, "Alternate path to user directory specified (for data)");
-		else
-		{
-			Log_Add(-1, "Overriding path to user directory (\"%s\") is incorrect (for data)", user_override);
-			return false;
-		}
-	}
-	else
-	{
+
+		//user data
 		if ( (var=getenv("XDG_DATA_HOME")) && Try_Set_Path(&user_data, WRITE, var, "recaged") )
 			Log_Add(2, "XDG path to user data directory");
 		else if ( (var=getenv("HOME")) && Try_Set_Path(&user_data, WRITE, var, ".local/share/recaged") )
 			Log_Add(2, "Fallback path to user data directory (HOME)");
 #ifdef _WIN32
-		else if ( (var=getenv("USERPROFILE")) && Try_Set_Path(&user_data, WRITE, var, "recaged/data") )
+		else if ( w32mydocs && Try_Set_Path(&user_data, WRITE, w32mydocs, "My Games/ReCaged/data") )
 			Log_Add(2, "Fallback, \"native\", path to user data directory (USERPROFILE)");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_data, WRITE, var, "/recaged/data"))
 			Log_Add(0, "WARNING: found no suitable user data directory, using temporary directory instead!");
@@ -614,30 +688,15 @@ bool Directories::Init(	const char *arg0, bool installed_force, bool portable_fo
 #endif
 		else
 			Log_Add(0, "WARNING: found NO user data directory!");
-	}
 
-	//user cache
-	if (user_override)
-	{
-		if (Try_Set_Path(&user_cache, WRITE, user_override, "cache"))
-			Log_Add(1, "Alternate path to user directory specified (for cache)");
-		else
-		{
-			Log_Add(-1, "Overriding path to user directory (\"%s\") is incorrect (for cache)", user_override);
-			return false;
-		}
-	}
-	else
-	{
-		if (user_override)
-			Log_Add(0, "WARNING: path to user files is incorrect (for cache). Ignoring!");
 
+		//user cache
 		if ( (var=getenv("XDG_CACHE_HOME")) && Try_Set_Path(&user_cache, WRITE, var, "recaged") )
 			Log_Add(2, "XDG path to user cache directory");
 		else if ( (var=getenv("HOME")) && Try_Set_Path(&user_cache, WRITE, var, ".cache/recaged") )
 			Log_Add(2, "Fallback path to user cache directory (HOME)");
 #ifdef _WIN32
-		else if ( (var=getenv("USERPROFILE")) && Try_Set_Path(&user_cache, WRITE, var, "recaged/cache") )
+		else if ( w32mydocs && Try_Set_Path(&user_cache, WRITE, w32mydocs, "My Games/ReCaged/cache") )
 			Log_Add(2, "Fallback, \"native\", path to user cache directory (USERPROFILE)");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_cache, WRITE, var, "/recaged/cache"))
 			Log_Add(0, "WARNING: found no suitable user cache directory, using temporary directory instead!");
