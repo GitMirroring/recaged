@@ -1,6 +1,6 @@
 ; ReCaged - a Free Software, Futuristic, Racing Game
 ;
-; Copyright (C) 2012, 2013, 2015 Mats Wahlberg
+; Copyright (C) 2012, 2013, 2015, 2023 Mats Wahlberg
 ;
 ; This file is part of ReCaged.
 ;
@@ -71,7 +71,7 @@ XPStyle on
 ;
 
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_LICENSE "Copying.txt"
+!insertmacro MUI_PAGE_LICENSE "share\doc\recaged\LICENSE.txt"
 page Custom SelectionPage SelectionLeave
 
 ;run only if installing
@@ -204,17 +204,12 @@ FunctionEnd
 Section "ReCaged (required)" SecCore
 SectionIn RO
 
+	SetOutPath "$INSTDIR\data"
+	File /r "share\games\recaged\*.*"
+	SetOutPath "$INSTDIR\conf"
+	File /r "etc\xdg\recaged\*.*"
 	SetOutPath "$INSTDIR"
-
-	;should cover all (except INSTALL.txt which is irrelevant)
-	File /r "data"
-	File /r "conf"
-	File /r "LICENSES"
-	File "AUTHORS.txt"
-	File "README.txt"
-	File "LICENSE.txt"
-	File "NEWS.txt"
-	File "ChangeLog.txt"
+	File /r "share\doc\recaged\*.*"
 	File "ReCaged.exe"
 
 	;only if installing
@@ -227,7 +222,6 @@ SectionIn RO
 		WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReCaged" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 		WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReCaged" "NoModify" 1
 		WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReCaged" "NoRepair" 1
-		WriteUninstaller "Uninstall.exe"
 
 		;uninstaller
 		WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -244,7 +238,6 @@ Section "Start Menu Shortcuts" SecStart
 		CreateShortCut "$SMPROGRAMS\ReCaged\ReCaged.lnk" "$INSTDIR\ReCaged.exe" "" "$INSTDIR\ReCaged.exe"
 		CreateShortCut "$SMPROGRAMS\ReCaged\Readme.lnk" "$INSTDIR\README.txt" "" "$INSTDIR\README.txt"
 		CreateShortCut "$SMPROGRAMS\ReCaged\News.lnk" "$INSTDIR\NEWS.txt" "" "$INSTDIR\NEWS.txt"
-		CreateShortCut "$SMPROGRAMS\ReCaged\Copying.lnk" "$INSTDIR\LICENSE.txt" "" "$INSTDIR\LICENSE.txt"
 		CreateShortCut "$SMPROGRAMS\ReCaged\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\Uninstall.exe"
 	${endif}
 
@@ -263,7 +256,7 @@ SectionEnd
 ;descriptions for above sections
 LangString DESC_SecCore ${LANG_ENGLISH} "ReCaged itself"
 LangString DESC_SecStart ${LANG_ENGLISH} "Adds icons to the start menu"
-LangString DESC_SecDesktop ${LANG_ENGLISH} "Adds an icon to your desktop"
+LangString DESC_SecDesktop ${LANG_ENGLISH} "Adds an icon to the desktop"
 
 ;assign to sections
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
@@ -289,8 +282,8 @@ Section "Uninstall"
 
 	;files (plus uninstaller)
 	RMDir /r "$INSTDIR\data"
-	RMDir /r "$INSTDIR\config"
-	RMDir /r "$INSTDIR\licenses"
+	RMDir /r "$INSTDIR\conf"
+	RMDir /r "$INSTDIR\LICENSES"
 
 	Delete "$INSTDIR\AUTHORS.txt"
 	Delete "$INSTDIR\README.txt"
