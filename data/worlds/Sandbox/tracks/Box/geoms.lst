@@ -62,7 +62,8 @@
 #enable per-material surfaces and make set "sand bank"-like properties
 #("Material" is the light-blue material at the edges, while the two others are
 #left at the earlier specified values, like mu=1)
-> surface material "Material" mu 0.2 rollres 100 sensitivity 0.1
+#> surface material "Material" mu 0.2 rollres 100 sensitivity 0.1
+#(disabled, TODO: add visible surfaces on track to demonstrate these options...)
 
 #
 # Cool test drive/scramble track by orgyia!
