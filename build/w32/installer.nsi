@@ -88,6 +88,9 @@ InstallButtonText $DIR_BUTTON_TEXT
 !define MUI_PAGE_HEADER_SUBTEXT "Choose the directory for ReCaged ${VERSION}"
 !insertmacro MUI_PAGE_DIRECTORY
 
+;offer to run after install/extract:
+!define MUI_FINISHPAGE_RUN "$INSTDIR/ReCaged.exe"
+
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 
