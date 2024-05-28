@@ -66,7 +66,7 @@ static bool errcolor = false;
 #ifdef _WIN32
 static const WORD palette[] = {FOREGROUND_RED, FOREGROUND_GREEN|FOREGROUND_BLUE|FOREGROUND_INTENSITY, FOREGROUND_GREEN|FOREGROUND_INTENSITY, FOREGROUND_INTENSITY};
 #else
-static const char *palette[] = {"\033[0;4;31m", "\033[0;1;36m", "\033[0;32m", "\033[0;2;37m"};
+static const char *palette[] = {"\033[0;4;31m", "\033[0;1;36m", "\033[0;1;32m", "\033[0;2;37m"};
 
 //verbosity colours:
 //31 = red
@@ -86,7 +86,7 @@ static const char *palette[] = {"\033[0;4;31m", "\033[0;1;36m", "\033[0;32m", "\
 
 //modifiers:
 //0 	Reset
-//1 	Bold
+//1 	Bold or Bright
 //2 	Faint
 //3 	Italic
 //4 	Underline
