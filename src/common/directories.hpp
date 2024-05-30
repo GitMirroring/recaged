@@ -48,7 +48,7 @@
 
 #define COPY_BUFFER_SIZE 4096 //should be good (plus covers common block/sectorsizes)
 typedef enum {READ, WRITE, APPEND} dir_operation;
-typedef enum {CONFIG, DATA, CACHE} dir_type;
+typedef enum {CONFIG, DATA, LOG} dir_type;
 
 class Directories
 {
@@ -67,7 +67,7 @@ class Directories
 		static bool Check_Path(char*path, dir_operation op); //NOTE: requires non-const string
 		static bool Try_Set_Path(char **target, dir_operation op,
 				const char *path1, const char *path2);
-		static char *user_conf, *user_data, *user_cache;
+		static char *user_conf, *user_data, *user_log;
 		static char *inst_conf, *inst_data;
 
 		bool Try_Set_File(dir_operation op,
