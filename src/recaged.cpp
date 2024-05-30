@@ -468,7 +468,7 @@ Log_puts(1, "\
  along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.\n\
 \n\n\
                           -=[ Credits ]=-\n\n\
-  * Mats Wahlberg (\"Slinger\")    -    Creation, development and simple 3D models\n\
+  * Mats Wahlberg (\"Slinger\")    -    Creation, development and basic 3D models\n\
   * K.Mac                        -    Extensive testing, hacks and new ideas\n\
   * MeAkaJon                     -    Creating the original project homepage\n\
   * Spontificus                  -    Hacks, fixes, guidance on git and new URL\n\
