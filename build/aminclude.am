@@ -24,7 +24,6 @@ EXTRA_DIST+= \
 	%D%/w32/header.bmp \
 	%D%/w32/installer.nsi \
 	%D%/w32/side.bmp \
-	%D%/build.sh \
 	%D%/m4/rc_libs.m4 \
 	%D%/m4/rc_options.m4
 

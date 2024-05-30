@@ -2,7 +2,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2014, 2015, 2023 Mats Wahlberg
+# Copyright (C) 2012, 2014, 2015, 2023, 2024 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -25,7 +25,7 @@
 # only exists for windows builds, to help installing dependencies and building
 # an installer. It will print a usage summary when run.
 #
-# It will be extended for android (and more!) builds in future versions
+# It will be replaced and extended for android (and more!) in the future.
 #
 
 #native or cross compiling?
@@ -35,10 +35,10 @@ case "$(uname -s)" in
 		BUILDTYPE="W32NATIVE"
 		;;
 	*)
+		echo "TODO!"
 		echo '(detected cross-compilation build)'
 		BUILDTYPE="W32CROSS"
 		echo "WARNING: CROSS COMPILING NOT IMPLEMENTED YET!"
-		exit 1
 		;;
 esac
 
@@ -49,8 +49,7 @@ esac
 #but msys can create home dirs with spaces (depending on user name)...
 case $HOME in
 	*\ *) #space
-		echo '(detected space in $HOME, using /opt/recaged_dev instead
-		of ~/.recaged_dev)'
+		echo "(detected space in \$HOME, using /opt/recaged_dev instead of ~/.recaged_dev)"
 		BASEDIR="/opt/recaged_dev"
 		;;
 	*)
@@ -65,19 +64,26 @@ echo ""
 BUILDDIR="$BASEDIR/BUILD"
 LIBDIR="$BASEDIR/LIBS"
 
+
+
 #create directories, make sure build is empty
 rm -rf "$BUILDDIR"
 mkdir -p "$LIBDIR" "$BUILDDIR" || exit 1
 
 #and extend custom execution paths
-export PATH="$PATH:$LIBDIR/bin"
+export PATH="$LIBDIR/bin:$PATH"
 export CPPFLAGS="-I$LIBDIR/include"
 export LDFLAGS="-L$LIBDIR/lib"
 
-#use parallel jobs, equal to number of processors+1:
-#TODO!!!
-#export JOBS="-j$(($(nproc)+1))"
-export JOBS="-j4" #old mingw32 does not have nproc, use a (hopefully) safe default...
+#decide number of parallel jobs (if nproc exists)
+if (which nproc >/dev/null)
+then
+	#number of jobs=processors+1
+	export JOBS="-j$(($(nproc)+1))"
+else
+	#mingw does not have nproc, use a (hopefully) safe default
+	export JOBS="-j4"
+fi
 
 #check for what to do
 case $1 in
@@ -88,11 +94,12 @@ w32inst)
 	echo "Creating w32 installer..."
 	echo ""
 
-	cd ..
-
-	#force create autoconf script/files
-	echo "Creating autoconf script"
-	autoreconf -fvi || exit 1
+	#create autoconf script/files if missing
+	if [ ! -e configure ]
+	then
+		echo "Creating autoconf script"
+		autoreconf -fvi || exit 1
+	fi
 
 	#try building
 	echo "Running configure and make"
@@ -116,37 +123,18 @@ w32inst)
 	echo "Building installer..."
 	echo ""
 
-	#translate (add CRLF)
+	#convert most text files (add CRLF)
 	#note: unix2dos got the "-n" option, but most mingw/msys installs got old versions:
+	find "$BUILDDIR" -name "*.txt" -exec unix2dos "{}" \;
 
-	#these aren't installed automatically, copy:
-	#TODO: Yes they are, now. Fix this!
-	for f in AUTHORS.txt README.txt COPYING.txt NEWS.txt ChangeLog.txt; do
-		cp $f "$BUILDDIR"/$f
-		unix2dos "$BUILDDIR"/$f
-	done
+	#copy extra files for installer
+	cp build/w32/header.bmp "$BUILDDIR"
+	cp build/w32/installer.nsi "$BUILDDIR"
+	cp build/w32/side.bmp "$BUILDDIR"
+	cp build/w32/version.nsh "$BUILDDIR"
 
-	#directory with long license texts:
-	#TODO: And fix this too!
-	cp -r licenses "$BUILDDIR"/licenses
-	for f in "$BUILDDIR"/licenses/*; do
-		unix2dos "$f"
-	done
-
-	#convert rest of the copyright info (files moved by install)
-	#info together with files:
-	find "$BUILDDIR" -name "LICENSE.txt" -exec unix2dos "{}" \; #add CRLF
-
-	#copy the rest
-	cp w32/header.bmp "$BUILDDIR"
-	cp w32/installer.nsi "$BUILDDIR"
-	cp w32/side.bmp "$BUILDDIR"
-	cp w32/version.nsh "$BUILDDIR"
-
-	#move to place
-	mv "$BUILDDIR"/games/recaged "$BUILDDIR"/ReCaged.exe
-	mv "$BUILDDIR"/etc/xdg/recaged "$BUILDDIR"/config
-	mv "$BUILDDIR"/share/games/recaged "$BUILDDIR"/data
+	#move and rename executable
+	mv "$BUILDDIR"/games/recaged.exe "$BUILDDIR"/ReCaged.exe
 
 	#find nsis the stupid way
 	MAKENSIS="$PROGRAMFILES/NSIS/makensis"
@@ -154,19 +142,21 @@ w32inst)
 	then
 		"$MAKENSIS" "$BUILDDIR"/installer.nsi
 
-		if [ -e "$BUILDDIR"/ReCaged*Setup.exe ]
-		then
-			mv "$BUILDDIR"/ReCaged*Setup.exe .
+		for f in "$BUILDDIR"/ReCaged*Setup.exe; do
+			if [ -e "$f" ]; then
+				mv "$f" .
 
-			echo ""
-			echo "Installer should now have been created!"
-			echo ""
-		else
-			echo ""
-			echo "ERROR!"
-			echo ""
-			exit 1
-		fi
+				echo ""
+				echo "Installer should now have been created!"
+				echo ""
+				exit 0
+			fi
+		done
+
+		echo ""
+		echo "ERROR!"
+		echo ""
+		exit 1
 	else
 		echo ""
 		echo "Please install NSIS (in the default path!)..."
@@ -215,7 +205,7 @@ w32deps)
 		echo "Getting SDL..."
 		echo ""
 
-		cd "$BUILDDIR"
+		cd "$BUILDDIR" || exit 1
 		curl -L -o sdl.tgz "https://github.com/libsdl-org/SDL-1.2/archive/refs/heads/main.tar.gz"
 		tar xf sdl.tgz
 
@@ -237,7 +227,7 @@ w32deps)
 		echo "Getting ODE..."
 		echo ""
 
-		cd "$BUILDDIR"
+		cd "$BUILDDIR" || exit 1
 		curl -L -o ode.tgz 'https://bitbucket.org/odedevs/ode/get/HEAD.tar.gz'
 		tar xf ode.tgz
 
@@ -259,7 +249,7 @@ w32deps)
 		echo "Getting Zlib..."
 		echo ""
 
-		cd "$BUILDDIR"
+		cd "$BUILDDIR" || exit 1
 		curl -L -o z.tgz "https://github.com/madler/zlib/archive/refs/heads/master.tar.gz"
 		tar xf z.tgz
 
@@ -285,11 +275,11 @@ w32deps)
 
 		echo "Figuring out latest version..."
 		PNGV=$(curl -L 'http://www.libpng.org/pub/png/libpng.html' 2>/dev/null|grep -m 1 "http://prdownloads.*libpng-.*.tar.gz"|cut -d'"' -f2)
-		echo "Latest version might be: "$PNGV" - trying..."
+		echo "Latest version might be: \"$PNGV\" - trying..."
 
-		cd "$BUILDDIR"
+		cd "$BUILDDIR" || exit 1
 		curl -L -o png.tgz "$PNGV"
-		tar xf png.tgz &>/dev/null #ignore gid_t warning
+		tar xf png.tgz > /dev/null 2>&1 #ignore gid_t warning
 
 		if ! (cd libpng-*&& \
 			./configure --prefix="$LIBDIR"&& \
@@ -311,11 +301,11 @@ w32deps)
 
 		echo "Figuring out latest version..."
 		JPEGV=$(curl -L 'http://www.ijg.org/' 2>/dev/null|grep "files/jpegsrc.*tar.gz\""|cut -d'"' -f2)
-		echo "Latest version might be: "$JPEGV" - trying..."
+		echo "Latest version might be: \"$JPEGV\" - trying..."
 
-		cd "$BUILDDIR"
+		cd "$BUILDDIR" || exit 1
 		curl -L -o jpeg.tgz "http://www.ijg.org/$JPEGV"
-		tar xf jpeg.tgz &>/dev/null #ignore gid_t warning
+		tar xf jpeg.tgz > /dev/null 2>&1 #ignore gid_t warning
 
 		if ! (cd jpeg-*&& \
 			./configure --prefix="$LIBDIR"&& \
@@ -336,7 +326,7 @@ w32deps)
 		echo ""
 
 		#NOTE: ACTUALLY NEEDS AN OLDER VERSION (problems building recent versions)
-		cd "$BUILDDIR"
+		cd "$BUILDDIR" || exit 1
 		curl -L -o glew.tgz 'https://sourceforge.net/projects/glew/files/glew/1.13.0/glew-1.13.0.tgz/download'
 		tar xf glew.tgz
 
@@ -353,7 +343,7 @@ w32deps)
 	#nsis
 	if [ "$BUILDTYPE" = "W32NATIVE" ]; then
 		#nsis (always try this, best way to update I guess)
-		cd "$HOME" #otherwise browser will prevent deletion of BUILDDIR
+		cd "$HOME" || exit 1 #otherwise browser will prevent deletion of BUILDDIR
 		echo ""
 		echo "Almost done! Now just install NSIS..."
 		echo ""
@@ -393,10 +383,12 @@ w32quick)
 	echo "Doing a quick configuration for manual builds"
 	echo ""
 
-	cd ..
-
-	echo "autoreconf..."
-	autoreconf -fvi || exit 1
+	#create autoconf script/files if missing
+	if [ ! -e configure ]
+	then
+		echo "Creating autoconf script"
+		autoreconf -fvi || exit 1
+	fi
 
 	echo "./configure..."
 	./configure --enable-w32static --enable-w32console --disable-manpage || exit 1
@@ -406,15 +398,32 @@ w32quick)
 	;;
 
 
-osx)
+osxquick)
 	echo "TODO!"
-	./configure CPPFLAGS=-I/opt/local/include LDFLAGS=-L/opt/local/lib
+	#create autoconf script/files if missing
+	if [ ! -e configure ]
+	then
+		echo "Creating autoconf script"
+		autoreconf -fvi || exit 1
+	fi
+	./configure CPPFLAGS=-I/opt/local/include LDFLAGS=-L/opt/local/lib || exit 1
 	echo "TODO: package it up..."
 	;;
 
-debianpkg)
+debpkg)
 	echo  "TODO!"
-	make distdir distdir=build/debian-build/...hmm...
+	#make distdir distdir=build/debian-build/...hmm...
+	make dist-gzip || exit 1
+	#cd build/build-debian || exit 1
+	cd build/"$BUILDDIR" || exit 1
+	#tar xf ../../recaged-*.tar.gz || exit 1
+	ln -s ../../recaged-0.8.0~git.tar.gz recaged_0.8.0~git.orig.tar.gz || exit 1
+	tar xf recaged_0.8.0~git.orig.tar.gz || exit 1
+	#cd ./* || exit 1
+	cd recaged_0.8.0~git || exit 1
+	#ln -s ../../debian debian || exit 1
+	cp -r ../../debian_notnative debian || exit 1
+	debuild || exit 1
 	;;
 
 *)
@@ -430,6 +439,6 @@ debianpkg)
 esac
 
 
-cd "$HOME"
+cd "$HOME" || exit 1
 rm -rf "$BUILDDIR"
 
