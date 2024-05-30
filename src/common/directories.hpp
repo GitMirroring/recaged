@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2012 Mats Wahlberg
+ * Copyright (C) 2012, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -54,7 +54,7 @@ class Directories
 {
 	public:
 		static bool Init(const char *arg0, bool installed_force, bool portable_force,
-				const char *installed_override, const char *user_override, const char *portable_override);
+				const char *installed_override, const char *user_override);
 		static void Quit();
 
 		Directories();

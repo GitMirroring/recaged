@@ -281,7 +281,7 @@ int main (int argc, char *argv[])
 	char c;
 	bool window=false, fullscreen=false;
 	int xres=0, yres=0;
-	char *port_overr=NULL, *inst_overr=NULL, *user_overr=NULL, *conf_overr=NULL;
+	char *inst_overr=NULL, *user_overr=NULL, *conf_overr=NULL;
 	bool inst_force=false, port_force=false;
 
 	//TODO: might want to compare optind and argc afterwards to detect missing or extra arguments (like file)
@@ -340,24 +340,23 @@ int main (int argc, char *argv[])
 			case 'p':
 				port_force=true;
 				inst_force=false;
-				port_overr=optarg;
-				user_overr=NULL;
-				inst_overr=NULL;
+				user_overr=optarg;
+				inst_overr=optarg;
 				break;
 
 			case 'u':
+				if (port_force)
+					inst_overr=NULL;
 				port_force=false;
 				inst_force=true;
-				port_overr=NULL;
 				user_overr=optarg;
-				inst_overr=NULL;
 				break;
 
 			case 'i':
+				if (port_force)
+					user_overr=NULL;
 				port_force=false;
 				inst_force=true;
-				port_overr=NULL;
-				user_overr=NULL;
 				inst_overr=optarg;
 				break;
 
@@ -417,7 +416,7 @@ Options for overriding normal (automatic) directory detection:\n\
 	}
 
 	//unlikely to fail, but still possible (if incorrect path overriding or something)
-	if (!Directories::Init(argv[0], inst_force, port_force, inst_overr, user_overr, port_overr)) {
+	if (!Directories::Init(argv[0], inst_force, port_force, inst_overr, user_overr)) {
 		Log_Quit();
 		return -1;
 	}
@@ -436,7 +435,7 @@ Options for overriding normal (automatic) directory detection:\n\
 	//only enable file logging if requested
 	if (internal.logfile)
 	{
-		if (dirs.Find("log.txt", CACHE, WRITE))
+		if (dirs.Find("log.txt", LOG, WRITE))
 			Log_File(dirs.Path());
 		else
 			Log_Add(-1, "Unable to find/create writeable log file");
