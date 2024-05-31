@@ -135,7 +135,7 @@ Surface *Geom::Find_Material_Surface(const char *name)
 	//is possible at all?
 	if (!material_count)
 	{
-		Log_Add(0, "WARNING: tried to use per-material surfaces for non-trimesh geom");
+		Log_Add(-1, "tried to use per-material surfaces for non-trimesh geom");
 		return NULL;
 	}
 
@@ -156,7 +156,7 @@ Surface *Geom::Find_Material_Surface(const char *name)
 
 	if (i==material_count)
 	{
-		Log_Add(0, "WARNING: could not find material \"%s\" for trimesh", name);
+		Log_Add(-1, "could not find material \"%s\" for trimesh", name);
 		return NULL;
 	}
 	else

@@ -65,7 +65,7 @@ class Bezier
 					return point;
 
 			//else
-			Log_Add(0, "WARNING: unable to find section of road named \"%s\"", name);
+			Log_Add(-1, "unable to find section of road named \"%s\"", name);
 			return NULL;
 		}
 		void GetPos(float t, float *pos)
@@ -152,7 +152,7 @@ class Bezier
 			//can not be derived correctly for t=0 and t=1. make safetycheck.
 			if (l == 0)
 			{
-				Log_Add(0, "WARNING: equal road section points exists, derivative not possible!");
+				Log_Add(-1, "equal road section points exists, derivative not possible!");
 				dir[0]=1.0;
 				dir[1]=0.0;
 			}
@@ -456,7 +456,7 @@ bool Model::Load_Road(const char *f)
 			//check to see if something is wrong (no shape selected)
 			if (!section)
 			{
-				Log_Add(0, "WARNING: no road section selected!");
+				Log_Add(-1, "no road section selected!");
 				//reset and move on
 				oldend.active=false;
 				newend.active=false;
@@ -613,7 +613,7 @@ bool Model::Load_Road(const char *f)
 			if (tmp)
 				section=tmp;
 			else
-				Log_Add(0, "WARNING: requested section not found");
+				Log_Add(-1, "requested section not found");
 		}
 		else if (!strcmp(file.words[0], "rotation") && file.word_count == 4)
 		{
@@ -633,13 +633,13 @@ bool Model::Load_Road(const char *f)
 			if (tmp>0.0)
 				stiffness[0]=tmp;
 			else
-				Log_Add(0, "WARNING: stiffness values must be above 0");
+				Log_Add(-1, "stiffness values must be above 0");
 
 			tmp=atof(file.words[2]);
 			if (tmp>0.0)
 				stiffness[1]=tmp;
 			else
-				Log_Add(0, "WARNING: stiffness values must be above 0");
+				Log_Add(-1, "stiffness values must be above 0");
 		}
 		else if (!strcmp(file.words[0], "depth"))
 			depth=atof(file.words[1]);
@@ -650,20 +650,20 @@ bool Model::Load_Road(const char *f)
 			if (tmp > 0)
 				xres=tmp;
 			else
-				Log_Add(0, "WARNING: x resolution value must be above 0");
+				Log_Add(-1, "x resolution value must be above 0");
 
 			tmp=atoi(file.words[2]);
 			if (tmp > 0)
 				yres=tmp;
 			else
-				Log_Add(0, "WARNING: y resolution value must be above 0");
+				Log_Add(-1, "y resolution value must be above 0");
 		}
 		else if (!strcmp(file.words[0], "material") && file.word_count == 2)
 		{
 			unsigned int tmp = Find_Material(file.words[1]);
 
 			if (tmp == INDEX_ERROR)
-				Log_Add(0, "WARNING: failed to change material (things will probably look wrong)");
+				Log_Add(-1, "failed to change material (things will probably look wrong)");
 			else
 				material=&materials[tmp];
 		}
@@ -681,7 +681,7 @@ bool Model::Load_Road(const char *f)
 		else if (!strcmp(file.words[0], "nocapping"))
 			capping=false;
 		else
-			Log_Add(0, "WARNING: malformed line in road file, ignoring");
+			Log_Add(-1, "malformed line in road file, ignoring");
 	}
 
 	//at end, should cap?

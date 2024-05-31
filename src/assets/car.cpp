@@ -104,7 +104,7 @@ Car_Module *Car_Module::Load (const char *path)
 
 	if (! (dirs.Find(filepath.c_str(), DATA, READ) &&
 		Load_Conf(dirs.Path(), (char *)&target->conf, car_conf_index)) )
-		Log_Add(0, "WARNING: can not open car configuration (%s)!", filepath.c_str());
+		Log_Add(-1, "can not open car configuration (%s)!", filepath.c_str());
 
 
 	filepath=path;
@@ -112,7 +112,7 @@ Car_Module *Car_Module::Load (const char *path)
 
 	if (! (dirs.Find(filepath.c_str(), DATA, READ) &&
 		Load_Conf(dirs.Path(), (char *)&target->camera, camera_conf_index)) )
-		Log_Add(0, "WARNING: can not open camera configuration (%s)!", filepath.c_str());
+		Log_Add(-1, "can not open camera configuration (%s)!", filepath.c_str());
 
 	//geoms.lst
 	filepath=path;
@@ -149,7 +149,7 @@ Car_Module *Car_Module::Load (const char *path)
 						surface.rollres = atof(file.words[++pos]);
 					else
 					{
-						Log_Add(0, "WARNING: surface option \"%s\" unknown", file.words[pos]);
+						Log_Add(-1, "surface option \"%s\" unknown", file.words[pos]);
 					}
 
 					//one step forward
@@ -242,7 +242,7 @@ Car_Module *Car_Module::Load (const char *path)
 		}
 	}
 	else
-		Log_Add(0, "WARNING: can not open list of car geoms (%s)!", filepath.c_str());
+		Log_Add(-1, "can not open list of car geoms (%s)!", filepath.c_str());
 
 	//helper datas:
 
@@ -273,7 +273,7 @@ Car_Module *Car_Module::Load (const char *path)
 	//load model if specified
 	if (target->conf.model[0] == '\0') //empty string
 	{
-		Log_Add(1, "WARNING: no car 3D model specified\n");
+		Log_Add(-1, "no car 3D model specified\n");
 		target->model=NULL;
 	}
 	else

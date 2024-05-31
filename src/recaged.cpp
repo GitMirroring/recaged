@@ -55,7 +55,7 @@ bool tmp_menus()
 	Directories dirs; //for finding
 	Text_File file; //for parsing
 	if (!(dirs.Find("tmp_menu_selections", CONFIG, READ) && file.Open(dirs.Path())))
-		Log_Add(0, "WARNING: could not find tmp_menu_selections, loading defaults (there will be warnings)");
+		Log_Add(-1, "could not find tmp_menu_selections, loading defaults (there will be warnings)");
 
 	//MENU: welcome to recaged, please select profile or create a new profile
 	sprofile = "profiles/";
@@ -200,7 +200,7 @@ bool tmp_menus()
 		{
 			if (!car_template)
 			{
-				Log_Add(-1, "Incorrect menu list: Specify car before position!");
+				Log_Add(-2, "Incorrect menu list: Specify car before position!");
 				return false;
 			}
 
@@ -321,7 +321,7 @@ int main (int argc, char *argv[])
 				xres=atoi(optarg);
 				if (xres <= 0)
 				{
-					Log_Add(-1, "Window width requires a positive integer");
+					Log_Add(-2, "Window width requires a positive integer");
 					Log_Quit();
 					return -1;
 				}
@@ -331,7 +331,7 @@ int main (int argc, char *argv[])
 				yres=atoi(optarg);
 				if (yres <= 0)
 				{
-					Log_Add(-1, "Window height requires a positive integer");
+					Log_Add(-2, "Window height requires a positive integer");
 					Log_Quit();
 					return -1;
 				}
@@ -410,7 +410,7 @@ Options for overriding normal (automatic) directory detection:\n\
 	//start SDL (also init timers when at it)
 	if (SDL_Init(SDL_INIT_TIMER))
 	{
-		Log_Add(-1, "Could not initiate SDL: \"%s\"", SDL_GetError());
+		Log_Add(-2, "Could not initialize SDL: \"%s\"", SDL_GetError());
 		Log_Quit();
 		return -1;
 	}
@@ -435,10 +435,8 @@ Options for overriding normal (automatic) directory detection:\n\
 	//only enable file logging if requested
 	if (internal.logfile)
 	{
-		if (dirs.Find("log.txt", LOG, WRITE))
-			Log_File(dirs.Path());
-		else
-			Log_Add(-1, "Unable to find/create writeable log file");
+		if (!(dirs.Find("log.txt", LOG, WRITE) && Log_File(dirs.Path())))
+			Log_Add(-2, "Unable to find/create writeable log file");
 	}
 	else
 		Log_Add(1, "File logging disabled");
@@ -502,7 +500,7 @@ Log_puts(0, "\n - See README for more info -\n\n");
 	//TODO: there should be menus here, but menu/osd system is not implemented yet... also:
 	//on failure, recaged should not just terminate but instead abort the race and warn the user
 	if (!tmp_menus()) {
-		Log_Add(-1, "One or more errors, can not start!");
+		Log_Add(-2, "One or more errors, can not start!");
 		Log_Quit();
 		return -1; //just quit if failure
 	}

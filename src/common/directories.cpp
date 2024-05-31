@@ -89,7 +89,7 @@ bool Directories::Check_Path(char *path, dir_operation op)
 {
 	if (!path || path[0]=='\0') //doubt this kind of stupidity, but...
 	{
-		Log_Add(0, "WARNING: incorrect path for \"Check_Path\"!");
+		Log_Add(-1, "incorrect path for \"Check_Path\"!");
 		return false;
 	}
 
@@ -165,7 +165,7 @@ bool Directories::Check_Path(char *path, dir_operation op)
 			return false;
 	}
 
-	Log_Add(0, "WARNING: request for appendable directory for \"Check_Path\"");
+	Log_Add(-1, "request for append-able directory for \"Check_Path\"");
 	return false;
 }
 
@@ -255,7 +255,7 @@ bool Directories::Try_Set_File(dir_operation op,
 			break;
 
 		case APPEND:
-			Log_Add(0, "WARNING: request for appendable directory for \"Check_Path\"");
+			Log_Add(-1, "request for append-able directory for \"Check_Path\"");
 			//amode, fmode are NULL, no checks will occur
 			break;
 	}
@@ -375,7 +375,7 @@ bool Directories::Init(	const char *arg0,
 	//avoid contradiction... should never occur anyway...
 	if (installed_force && portable_force)
 	{
-		Log_Add(-1, "Contradictory installed/portable overrides");
+		Log_Add(-2, "Contradictory installed/portable overrides");
 		return false;
 	}
 
@@ -406,7 +406,7 @@ bool Directories::Init(	const char *arg0,
 		}
 		else
 		{
-			Log_Add(-1, "Invalid forced path to installed directory (\"%s\")!", installed_override);
+			Log_Add(-2, "Invalid forced path to installed directory (\"%s\")!", installed_override);
 			return false;
 		}
 	}
@@ -521,15 +521,15 @@ bool Directories::Init(	const char *arg0,
 					Try_Set_Path(&inst_conf, READ, "conf", "")) ||
 					(Try_Set_Path(&inst_data, READ, "../data", "") &&
 					Try_Set_Path(&inst_conf, READ, "../conf", "")) )
-					Log_Add(0, "WARNING: unable to retrieve path to program, but found directories around current working directory");
+					Log_Add(-1, "unable to retrieve path to program, but found directories around current working directory");
 #endif
 			else
 			{
 				if (!inst_data)
-					Log_Add(0, "WARNING: found NO installed data directory!");
+					Log_Add(-1, "found NO installed data directory!");
 
 				if (!inst_conf)
-					Log_Add(0, "WARNING: found NO installed conf directory!");
+					Log_Add(-1, "found NO installed conf directory!");
 			}
 		}
 
@@ -574,14 +574,14 @@ bool Directories::Init(	const char *arg0,
 			Log_Add(2, "Found suitable log directory above the others");
 #ifndef _WIN32
 		else if (Try_Set_Path(&user_log, WRITE, "/tmp/recaged", ""))
-			Log_Add(0, "WARNING: found no suitable log directory, using \"/tmp/recaged\" instead!");
+			Log_Add(-1, "found no suitable log directory, using \"/tmp/recaged\" instead!");
 #else
 		//w32 got variable for tmp dir (check TMP and TEMP)...
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_log, WRITE, var, "/recaged"))
-			Log_Add(0, "WARNING: found no suitable log directory, using temporary directory (\"%s\") instead!", var);
+			Log_Add(-1, "found no suitable log directory, using temporary directory (\"%s\") instead!", var);
 #endif
 		else
-			Log_Add(-1, "Found NO user-writeable log directory!");
+			Log_Add(-2, "Found NO user-writeable log directory!");
 
 		Log_Add(2, "Portable conf directory: \"%s\"", user_conf);
 		Log_Add(2, "Portable data directory: \"%s\"", user_data);
@@ -592,9 +592,9 @@ bool Directories::Init(	const char *arg0,
 	//just print why forcing portable failed, and stop any further searching:
 	else if (portable_force) {
 		if (installed_override)
-			Log_Add(-1, "Forced portable mode and path, but unable to write to specified path (\"%s\")!", installed_override);
+			Log_Add(-2, "Forced portable mode and path, but unable to write to specified path (\"%s\")!", installed_override);
 		else
-			Log_Add(-1, "Forced portable mode, but unable to find writeable directories!");
+			Log_Add(-2, "Forced portable mode, but unable to find writeable directories!");
 
 		return false;
 	}
@@ -620,7 +620,7 @@ bool Directories::Init(	const char *arg0,
 		}
 		else
 		{
-			Log_Add(-1, "Forced path to user directory (\"%s\") is incorrect or not writeable", user_override);
+			Log_Add(-2, "Forced path to user directory (\"%s\") is incorrect or not writeable", user_override);
 			return false;
 		}
 	}
@@ -648,13 +648,13 @@ bool Directories::Init(	const char *arg0,
 		else if ( w32mydocs && Try_Set_Path(&user_conf, WRITE, w32mydocs, "My Games/ReCaged/conf") )
 			Log_Add(2, "fallback, \"native\", path to user config directory (user Home or \"Documents\")");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_conf, WRITE, var, "/recaged/conf"))
-			Log_Add(0, "WARNING: found no suitable user config directory, using temporary directory instead!");
+			Log_Add(-1, "found no suitable user config directory, using temporary directory instead!");
 #else
 		else if ( Try_Set_Path(&user_conf, WRITE, "/tmp/recaged/conf", "") )
-			Log_Add(0, "WARNING: found no suitable user config directory, using \"/tmp/recaged/conf\" instead!");
+			Log_Add(-1, "found no suitable user config directory, using \"/tmp/recaged/conf\" instead!");
 #endif
 		else
-			Log_Add(0, "WARNING: found NO user config directory!");
+			Log_Add(-1, "found NO user config directory!");
 
 
 		//user data
@@ -666,13 +666,13 @@ bool Directories::Init(	const char *arg0,
 		else if ( w32mydocs && Try_Set_Path(&user_data, WRITE, w32mydocs, "My Games/ReCaged/data") )
 			Log_Add(2, "fallback, \"native\", path to user data directory (user Home or \"Documents\")");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_data, WRITE, var, "/recaged/data"))
-			Log_Add(0, "WARNING: found no suitable user data directory, using temporary directory instead!");
+			Log_Add(-1, "found no suitable user data directory, using temporary directory instead!");
 #else
 		else if ( Try_Set_Path(&user_data, WRITE, "/tmp/recaged/data", "") )
-			Log_Add(0, "WARNING: found no suitable user data directory, using \"/tmp/recaged/data\" instead!");
+			Log_Add(-1, "found no suitable user data directory, using \"/tmp/recaged/data\" instead!");
 #endif
 		else
-			Log_Add(0, "WARNING: found NO user data directory!");
+			Log_Add(-1, "found NO user data directory!");
 
 
 		//user log?
@@ -684,13 +684,13 @@ bool Directories::Init(	const char *arg0,
 		else if ( w32mydocs && Try_Set_Path(&user_log, WRITE, w32mydocs, "My Games/ReCaged") )
 			Log_Add(2, "fallback, \"native\", path to user log directory (user Home or \"Documents\")");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_log, WRITE, var, "/recaged"))
-			Log_Add(0, "WARNING: found no suitable user log directory, using temporary directory instead!");
+			Log_Add(-1, "found no suitable user log directory, using temporary directory instead!");
 #else
 		else if ( Try_Set_Path(&user_log, WRITE, "/tmp/recaged", "") )
-			Log_Add(0, "WARNING: found no suitable user log directory, using \"/tmp/recaged\" instead!");
+			Log_Add(-1, "found no suitable user log directory, using \"/tmp/recaged\" instead!");
 #endif
 		else
-			Log_Add(0, "WARNING: found NO user log directory!");
+			Log_Add(-1, "found NO user log directory!");
 
 #ifdef _WIN32
 		if (w32regpath)

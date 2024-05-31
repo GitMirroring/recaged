@@ -35,7 +35,7 @@ bool Model::Load_OBJ(const char *f)
 	//check if ok...
 	if (!file.Open(f))
 	{
-		Log_Add(-1, "Unable to open 3D file \"%s\": %s", f, SDL_GetError());
+		Log_Add(-2, "Unable to open 3D file \"%s\": %s", f, SDL_GetError());
 		return false;
 	}
 
@@ -154,7 +154,7 @@ bool Model::Load_OBJ(const char *f)
 			tmpmatnr = Find_Material(file.words[1]);
 
 			if (tmpmatnr == INDEX_ERROR)
-				Log_Add(0, "WARNING: ignoring change of material (things will probably look wrong)");
+				Log_Add(-1, "ignoring change of material (things will probably look wrong)");
 			else
 				matnr = tmpmatnr;
 
@@ -170,7 +170,7 @@ bool Model::Load_OBJ(const char *f)
 	//check that at least something got loaded:
 	if (materials.empty() || vertices.empty())
 	{
-		Log_Add(-1, "\"%s\" seems to exist, but is empty?!", f);
+		Log_Add(-2, "\"%s\" seems to exist, but is empty?!", f);
 		return false;
 	}
 
@@ -331,7 +331,7 @@ bool Model::Load_MTL(const char *f)
 	//check if we got any data:
 	if (mat_nr == INDEX_ERROR)
 	{
-		Log_Add(-1, "\"%s\" seems to exist, but is empty?!", f);
+		Log_Add(-2, "\"%s\" seems to exist, but is empty?!", f);
 		return false;
 	}
 

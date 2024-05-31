@@ -46,12 +46,12 @@ bool Simulation_Init(void)
 	Log_Add(0, "Initializing simulation");
 	if (!dInitODE2(0))
 	{
-		Log_Add(-1, "Could not initiate ODE!");
+		Log_Add(-2, "Could not initialize ODE!");
 		return false;
 	}
 	if (!dAllocateODEDataForThread(dAllocateFlagBasicData | dAllocateFlagCollisionData))
 	{
-		Log_Add(-1, "Could not allocate thread data for ODE!");
+		Log_Add(-2, "Could not allocate thread data for ODE!");
 		return false;
 	}
 

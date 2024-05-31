@@ -174,7 +174,7 @@ Model_Mesh *Model::Create_Mesh()
 
 	if (!tris)
 	{
-		Log_Add(-1, "trimesh is empty (at least no triangles)");
+		Log_Add(-2, "trimesh is empty (at least no triangles)");
 		return NULL;
 	}
 
@@ -186,7 +186,7 @@ Model_Mesh *Model::Create_Mesh()
 	//check (vertice and indix count can't exceed int limit)
 	if (verts>INT_MAX || (tris*3)>INT_MAX)
 	{
-		Log_Add(-1, "trimesh is too big for ode collision trimesh");
+		Log_Add(-2, "trimesh is too big for ode collision trimesh");
 		return NULL;
 	}
 

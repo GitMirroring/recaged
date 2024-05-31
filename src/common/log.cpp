@@ -43,7 +43,7 @@ static size_t buffersize=0;
 static SDL_mutex *logmutex = NULL;
 
 //verbosity indicators
-static const char *indicator[] = {"\nERROR: ", "\n=> ", "-> ", " * "};
+static const char *indicator[] = {"\nERROR: ", "\nWARNING: ", "\n=> ", "-> ", " * "};
 
 #ifdef LOGCOLOR
 #ifdef _WIN32
@@ -55,20 +55,24 @@ static bool errcolor = false;
 #endif
 
 /*
- * Potential colour choices:
- * ERROR   (level=-1): red+underline
- * WARNING (TODO!!!):  yellow+underline/bold (TODO: 4;33 or 1;33)
- * MAJOR   (level=0):  light blue or dark blue
- * MINOR   (level=1):  green
- * DETAILS (level=2):  grey
+ * Message types and colours:
+ * ERROR   (level=-2): red+underline
+ * WARNING (level=-1): yellow+underline/bold
+ * MAJOR   (level=0):  bold/bright cyan
+ * MINOR   (level=1):  bold/bright green
+ * DETAILS (level=2):  faint grey
  */
 
 #ifdef _WIN32
-static const WORD palette[] = {FOREGROUND_RED, FOREGROUND_GREEN|FOREGROUND_BLUE|FOREGROUND_INTENSITY, FOREGROUND_GREEN|FOREGROUND_INTENSITY, FOREGROUND_INTENSITY};
+static const WORD palette[] = {FOREGROUND_RED|FOREGROUND_INTENSITY,
+	FOREGROUND_RED|FOREGROUND_GREEN|FOREGROUND_INTENSITY,
+	FOREGROUND_GREEN|FOREGROUND_BLUE|FOREGROUND_INTENSITY,
+	FOREGROUND_GREEN|FOREGROUND_INTENSITY, FOREGROUND_INTENSITY};
 #else
-static const char *palette[] = {"\033[0;4;31m", "\033[0;1;36m", "\033[0;1;32m", "\033[0;2;37m"};
+static const char *palette[] = {"\033[0;1;4;31m", "\033[0;1;4;33m",
+	"\033[0;1;36m", "\033[0;1;32m", "\033[0;2;37m"};
 
-//verbosity colours:
+//colours:
 //31 = red
 //32 = green
 //33 = orange (yellow)
@@ -103,11 +107,11 @@ static const char *palette[] = {"\033[0;4;31m", "\033[0;1;36m", "\033[0;1;32m", 
 
 static int LAST_LEVEL=INT_MAX;
 #ifdef _WIN32
-#define STDCOLOR if (LAST_LEVEL!=level) {SetConsoleTextAttribute(hConsole, palette[level+1]); LAST_LEVEL=level;}
+#define STDCOLOR if (LAST_LEVEL!=level) {SetConsoleTextAttribute(hConsole, palette[level+2]); LAST_LEVEL=level;}
 #define ERRCOLOR STDCOLOR
 #else
-#define STDCOLOR if (stdcolor && LAST_LEVEL!=level) {fputs(palette[level+1], stdout); LAST_LEVEL=level;}
-#define ERRCOLOR if (errcolor && LAST_LEVEL!=level) {fputs(palette[level+1], stderr); LAST_LEVEL=level;}
+#define STDCOLOR if (stdcolor && LAST_LEVEL!=level) {fputs(palette[level+2], stdout); LAST_LEVEL=level;}
+#define ERRCOLOR if (errcolor && LAST_LEVEL!=level) {fputs(palette[level+2], stderr); LAST_LEVEL=level;}
 #endif
 
 #else
@@ -237,16 +241,19 @@ bool Log_File(const char *file)
 
 	if (file)
 	{
-		if ((logfile=fopen(file, "w")))
+		if ((logfile=fopen(file, "w"))) {
 			Log_Add(2, "Enabled logging to file \"%s\"", file);
-		else
-			Log_Add(-1, "Unable to open \"%s\" for logging", file);
 
-		//if we got (possibly) log messages already stored:
-		if (logram)
-		{
-			Log_Add(2, "Writing existing log (including this line!) to file...");
-			fputs(logbuffer, logfile);
+			//if we got (possibly) log messages already stored:
+			if (logram)
+			{
+				Log_Add(2, "Writing existing log (including this line!) to file...");
+				fputs(logbuffer, logfile);
+			}
+		}
+		else {
+			Log_Add(-2, "Unable to open \"%s\" for logging", file);
+			return false;
 		}
 	}
 
@@ -257,8 +264,8 @@ void Log_Change_Verbosity(int v)
 {
 	stdout_verbosity+=v;
 
-	if (stdout_verbosity<-1)
-		stdout_verbosity=-1;
+	if (stdout_verbosity<-2)
+		stdout_verbosity=-2;
 	else if (stdout_verbosity>2)
 		stdout_verbosity=2;
 }
@@ -326,7 +333,7 @@ void Log_Add (int level, const char *text, ...)
 		IncreaseBuffer(9); //9=enough for 8 chars and 1 \0
 
 		//begin with verbosity indicator (+update position)
-		strcpy(logbuffer+bufferpos, indicator[level+1]);
+		strcpy(logbuffer+bufferpos, indicator[level+2]);
 		UPDATEPOS();
 
 		//parse variable arguments
@@ -342,7 +349,7 @@ void Log_Add (int level, const char *text, ...)
 			fputs(logbuffer+entry, logfile);
 
 		//special case
-		if (level == -1)
+		if (level == -2)
 		{
 			ERRCOLOR
 			//write to stderr instead of stdout (+some newlines to
@@ -387,7 +394,7 @@ void Log_printf (int level, const char *text, ...)
 		if (logfile)
 			fputs(logbuffer+entry, logfile);
 
-		if (level == -1) {
+		if (level == -2) {
 			ERRCOLOR
 			fputs(logbuffer+entry, stderr);
 		}
@@ -413,7 +420,7 @@ void Log_puts (int level, const char *text)
 		UPDATEPOS();
 	}
 
-	if (level == -1) {
+	if (level == -2) {
 		ERRCOLOR
 		fputs(text, stderr);
 	}

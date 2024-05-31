@@ -93,7 +93,7 @@ bool Text_File::Read_Line ()
 	//first check if we got an open file...
 	if (!fp)
 	{
-		Log_Add(0, "WARNING: Text_File tried reading without an open file!");
+		Log_Add(-1, "Text_File tried reading without an open file!");
 		return false;
 	}
 
@@ -193,7 +193,7 @@ bool Text_File::Buffer_To_List()
 			//wery unusual error (line ends after quotation mark)
 			if (*buffer_ptr == '\0')
 			{
-				Log_Add(0, "WARNING: Text_File line ended just after quotation mark (ignored)...");
+				Log_Add(-1, "Text_File line ended just after quotation mark (ignored)...");
 				break;
 			}
 
@@ -205,7 +205,7 @@ bool Text_File::Buffer_To_List()
 				++buffer_ptr;
 
 			if (*buffer_ptr=='\0') //end of line before end of quote
-				Log_Add(0, "WARNING: Text_File reached end of line before end of quote (ignored)...");
+				Log_Add(-1, "Text_File reached end of line before end of quote (ignored)...");
 			else
 			{
 				*buffer_ptr = '\0'; //make this end (instead of ")

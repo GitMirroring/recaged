@@ -55,7 +55,7 @@ bool Image::Load (const char *file)
 
 	if (file == NULL)
 	{
-		Log_Add(0, "WARNING: empty file path+name for image");
+		Log_Add(-2, "empty file path+name for image");
 		return false;
 	}
 
@@ -64,7 +64,7 @@ bool Image::Load (const char *file)
 	//in case something really wrong
 	if (!suffix)
 	{
-		Log_Add(-1, "no suffix for file \"%s\"", file);
+		Log_Add(-2, "no suffix for file \"%s\"", file);
 		return false;
 	}
 
@@ -72,7 +72,7 @@ bool Image::Load (const char *file)
 	Directories dirs;
 	if (!dirs.Find(file, DATA, READ))
 	{
-		Log_Add(-1, "could not find image file \"%s\"", file);
+		Log_Add(-2, "could not find image file \"%s\"", file);
 		return false;
 	}
 
@@ -85,7 +85,7 @@ bool Image::Load (const char *file)
 		return Load_JPG(dirs.Path());
 
 	//else, no match
-	Log_Add(-1, "unknown image file suffix for \"%s\"", file);
+	Log_Add(-2, "unknown image file suffix for \"%s\"", file);
 	return false;
 }
 
@@ -121,7 +121,7 @@ bool Image::Load_BMP(const char *file)
 
 	if (!surface)
 	{
-		Log_Add(-1, "Unable to open image file \"%s\": %s", file, SDL_GetError());
+		Log_Add(-2, "Unable to open image file \"%s\": %s", file, SDL_GetError());
 		return false;
 	}
 
@@ -161,7 +161,7 @@ bool Image::Load_BMP(const char *file)
 	}
 	else
 	{
-		Log_Add(-1, "Unsupported image format in \"%s\"!", file);
+		Log_Add(-2, "Unsupported image format in \"%s\"!", file);
 		SDL_FreeSurface(surface);
 		return false;
 	}
@@ -186,7 +186,7 @@ bool Image::Load_BMP(const char *file)
 //error handling...
 void user_error_fn(png_structp png_ptr, png_const_charp error_msg)
 {
-	Log_Add(-1, "Error loading PNG: \"%s\"", error_msg);
+	Log_Add(-2, "Error loading PNG: \"%s\"", error_msg);
 	longjmp(png_jmpbuf(png_ptr), 1);
 }
 
@@ -203,7 +203,7 @@ bool Image::Load_PNG(const char *file)
 
 	if (!fp)
 	{
-		Log_Add(-1, "Unable to open image file \"%s\"", file);
+		Log_Add(-2, "Unable to open image file \"%s\"", file);
 		return false;
 	}
 
@@ -211,7 +211,7 @@ bool Image::Load_PNG(const char *file)
 	size_t headerbytes=fread(header, 1, 8, fp);
 	if ( (headerbytes==0) || png_sig_cmp(header, 0, headerbytes))
 	{
-		Log_Add(-1, "File type of \"%s\" is not PNG", file);
+		Log_Add(-2, "File type of \"%s\" is not PNG", file);
 		fclose (fp);
 		return false;
 	}
@@ -223,7 +223,7 @@ bool Image::Load_PNG(const char *file)
 			NULL, user_error_fn, user_warning_fn);
 	if (!png_ptr)
 	{
-		Log_Add(-1, "Unable to create PNG read structure");
+		Log_Add(-2, "Unable to create PNG read structure");
 		fclose (fp);
 		return false;
 	}
@@ -231,7 +231,7 @@ bool Image::Load_PNG(const char *file)
 	png_infop info_ptr = png_create_info_struct(png_ptr);
 	if (!info_ptr)
 	{
-		Log_Add(-1, "Unable to create PNG info structure");
+		Log_Add(-2, "Unable to create PNG info structure");
 		png_destroy_read_struct(&png_ptr, NULL, NULL);
 		fclose (fp);
 		return false;
@@ -240,7 +240,7 @@ bool Image::Load_PNG(const char *file)
 	//error jump...
 	if (setjmp(png_jmpbuf(png_ptr)))
 	{
-		Log_Add(-1, "Error loading PNG");
+		Log_Add(-2, "Error loading PNG");
 		png_destroy_read_struct(&png_ptr, &info_ptr, NULL);
 		fclose(fp);
 		return false;
@@ -264,7 +264,7 @@ bool Image::Load_PNG(const char *file)
 	//temporary safetycheck...
 	if (pngwidth==0 || pngheight==0 || (pngdepth!=8 && pngdepth!=16) )
 	{
-		Log_Add(-1, "Unsupported format in \"%s\"!", name.c_str());
+		Log_Add(-2, "Unsupported format in \"%s\"!", name.c_str());
 		png_destroy_read_struct(&png_ptr, &info_ptr, NULL);
 		fclose(fp);
 		return false;
@@ -294,7 +294,7 @@ bool Image::Load_PNG(const char *file)
 		//TODO! Much more to try here, bitfield, perhaps indixed pngs
 		//needs special handling too? Some other day...
 		default:
-			Log_Add(-1, "Unsupported image colour type (%i) in \"%s\" (not RGB or RGBA)!", pngtype, name.c_str());
+			Log_Add(-2, "Unsupported image colour type (%i) in \"%s\" (not RGB or RGBA)!", pngtype, name.c_str());
 			png_destroy_read_struct(&png_ptr, &info_ptr, NULL);
 			fclose(fp);
 			return false;
@@ -344,7 +344,7 @@ METHODDEF(void) my_error_exit(j_common_ptr cinfo)
 	struct my_error_mgr *err=(struct my_error_mgr *) cinfo->err;
 	char errormsg[JMSG_LENGTH_MAX];
 	( *(cinfo->err->format_message) ) (cinfo, errormsg);
-	Log_Add(-1, "Error loading JPEG: %s", errormsg);
+	Log_Add(-2, "Error loading JPEG: %s", errormsg);
 	longjmp(err->setjmp_buffer, 1);
 }
 
@@ -356,7 +356,7 @@ bool Image::Load_JPG(const char *file)
 
 	if (!fp)
 	{
-		Log_Add(-1, "Unable to open image file \"%s\"", file);
+		Log_Add(-2, "Unable to open image file \"%s\"", file);
 		return false;
 	}
 
@@ -407,7 +407,7 @@ bool Image::Load_JPG(const char *file)
 		//obviously more to support in the future! Possibly other
 		//formats, maybe indexed are different?)
 		default:
-			Log_Add(-1, "Unsupported image number of components (%i) in \"%s\" (not 3 or 4)!", cinfo.num_components, name.c_str());
+			Log_Add(-2, "Unsupported image number of components (%i) in \"%s\" (not 3 or 4)!", cinfo.num_components, name.c_str());
 			jpeg_destroy_decompress(&cinfo);
 			fclose(fp);
 			return false;
@@ -443,13 +443,13 @@ Image_Texture *Image::Create_Texture()
 	//heigh, width power of two?
 	if ( (width == 0) || width & (width-1) )
 	{
-		Log_Add(-1, "Unsupported image width (%i) in \"%s\" (not power of 2)!", width, name.c_str());
+		Log_Add(-2, "Unsupported image width (%i) in \"%s\" (not power of 2)!", width, name.c_str());
 		return NULL;
 	}
  
 	if ( (height == 0) || height & (height-1) )
 	{
-		Log_Add(-1, "Unsupported image height (%i) in \"%s\" (not power of 2)!", height, name.c_str());
+		Log_Add(-2, "Unsupported image height (%i) in \"%s\" (not power of 2)!", height, name.c_str());
 		return NULL;
 	}
 
@@ -481,7 +481,7 @@ Image_Texture *Image::Create_Texture()
 			internal_format=GL_RGB8; //or RGBA8? -''-
 			break;
 		default:
-			Log_Add(-1, "Unsupported image format in \"%s\"!", name.c_str());
+			Log_Add(-2, "Unsupported image format in \"%s\"!", name.c_str());
 			return NULL;
 			break;
 	}
@@ -492,7 +492,7 @@ Image_Texture *Image::Create_Texture()
 		pixel_type=GL_UNSIGNED_SHORT;
 	else
 	{
-		Log_Add(-1, "Unsupported image component bit depth (%i) in \"%s\" (not 8 or 16 bits)!", bitdepth, name.c_str());
+		Log_Add(-2, "Unsupported image component bit depth (%i) in \"%s\" (not 8 or 16 bits)!", bitdepth, name.c_str());
 		return NULL;
 	}
 

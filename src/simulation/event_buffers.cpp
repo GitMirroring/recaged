@@ -261,7 +261,7 @@ void Event_Buffers_Process(dReal step)
 			}
 		}
 		else
-			Log_Add(0, "WARNING: tmp unidentified geom got configured as sensor?! - ignoring...");
+			Log_Add(-1, "tmp unidentified geom got configured as sensor?! - ignoring...");
 	}
 
 	//body buffer:

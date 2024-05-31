@@ -60,7 +60,7 @@ unsigned int Model::Find_Material(const char *name)
 	}
 
 	//failure
-	Log_Add(-1, "could not find trimesh material %s", name);
+	Log_Add(-2, "could not find trimesh material %s", name);
 	return INDEX_ERROR;
 }
 
@@ -292,7 +292,7 @@ bool Model::Load(const char *file)
 
 	if (file == NULL)
 	{
-		Log_Add(0, "WARNING: empty file path+name for trimesh");
+		Log_Add(-2, "empty file path+name for trimesh");
 		return false;
 	}
 
@@ -301,7 +301,7 @@ bool Model::Load(const char *file)
 	//in case something really wrong
 	if (!suffix)
 	{
-		Log_Add(-1, "No suffix for 3D file \"%s\"", file);
+		Log_Add(-2, "No suffix for 3D file \"%s\"", file);
 		return false;
 	}
 
@@ -312,7 +312,7 @@ bool Model::Load(const char *file)
 	Directories dirs;
 	if (!dirs.Find(file, DATA, READ))
 	{
-		Log_Add(-1, "could not find 3D file \"%s\" for model", file);
+		Log_Add(-2, "could not find 3D file \"%s\" for model", file);
 		return false;
 	}
 
@@ -325,7 +325,7 @@ bool Model::Load(const char *file)
 		//return Load_3DS(dirs.Path());
 	
 	//else, no match
-	Log_Add(-1, "Unknown 3D file suffix for \"%s\"", file);
+	Log_Add(-2, "Unknown 3D file suffix for \"%s\"", file);
 	return false;
 }
 
@@ -336,7 +336,7 @@ bool Model::Load_Material(const char *file)
 
 	if (file == NULL)
 	{
-		Log_Add(0, "WARNING: empty file path+name for material");
+		Log_Add(-2, "empty file path+name for material");
 		return false;
 	}
 
@@ -345,7 +345,7 @@ bool Model::Load_Material(const char *file)
 	//in case something really wrong
 	if (!suffix)
 	{
-		Log_Add(-1, "No suffix for material file \"%s\"", file);
+		Log_Add(-2, "No suffix for material file \"%s\"", file);
 		return false;
 	}
 
@@ -353,7 +353,7 @@ bool Model::Load_Material(const char *file)
 	Directories dirs;
 	if (!dirs.Find(file, DATA, READ))
 	{
-		Log_Add(-1, "could not find material file \"%s\" for model", file);
+		Log_Add(-2, "could not find material file \"%s\" for model", file);
 		return false;
 	}
 
@@ -362,6 +362,6 @@ bool Model::Load_Material(const char *file)
 		return Load_MTL(dirs.Path());
 
 	//else, no match
-	Log_Add(-1, "Unknown material file suffix for \"%s\"", file);
+	Log_Add(-2, "Unknown material file suffix for \"%s\"", file);
 	return false;
 }

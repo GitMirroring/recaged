@@ -236,7 +236,7 @@ Module *Module::Load(const char *path)
 	}
 	else
 	{
-		Log_Add(-1, "Object path didn't match any hard-coded object");
+		Log_Add(-2, "Object path didn't match any hard-coded object");
 		return NULL;
 	}
 
@@ -794,7 +794,7 @@ void Module::Create (dReal x, dReal y, dReal z)
 	//
 	//
 	else
-		Log_Add(-1, "trying to create unidentified object?!");
+		Log_Add(-2, "trying to create unidentified object?!");
 
 }
 

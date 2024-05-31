@@ -238,7 +238,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	//initiate sdl
 	if (SDL_InitSubSystem (SDL_INIT_VIDEO | SDL_INIT_JOYSTICK))
 	{
-		Log_Add(-1, "Could not initiate video or joystick: %s", SDL_GetError());
+		Log_Add(-2, "Could not initialize video or joystick: %s", SDL_GetError());
 		return false;
 	}
 
@@ -261,7 +261,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	//not sure if this can fail, but just in case:
 	if (!info)
 	{
-		Log_Add(-1, "Could not get video info: %s", SDL_GetError());
+		Log_Add(-2, "Could not get video info: %s", SDL_GetError());
 		return false;
 	}
 
@@ -308,7 +308,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 
 		if (!screen)
 		{
-			Log_Add(-1, "Could not set video mode: %s", SDL_GetError());
+			Log_Add(-2, "Could not set video mode: %s", SDL_GetError());
 			return false;
 		}
 	}
@@ -316,7 +316,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	//check if graphics is good enough
 	if (glewInit() != GLEW_OK)
 	{
-		Log_Add(-1, "Could not initialize GLEW");
+		Log_Add(-2, "Could not initialize GLEW");
 		return false;
 	}
 
@@ -341,7 +341,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 		}
 		else {
 			//TODO
-			Log_Add(-1, "You do not have OpenGL 1.5 (and no GL_ARB_vertex_buffer_object extension). Your GL version is: \"%s\"", glGetString(GL_VERSION));
+			Log_Add(-2, "You do not have OpenGL 1.5 (and no GL_ARB_vertex_buffer_object extension). Your GL version is: \"%s\"", glGetString(GL_VERSION));
 			return false;
 		}
 	}

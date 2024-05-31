@@ -94,7 +94,7 @@ bool load_track (const char *path)
 	strcat (conf,"/track.conf");
 
 	if (!(dirs.Find(conf, DATA, READ) && Load_Conf(dirs.Path(), (char *)&track, track_index)))
-		Log_Add(0, "WARNING: no config file for track, falling back to defaults");
+		Log_Add(-1, "no config file for track, falling back to defaults");
 
 	//set camera default values, some from track specs
 	default_camera.Set_Pos(track.cam_start[0], track.cam_start[1], track.cam_start[2],
@@ -192,7 +192,7 @@ bool load_track (const char *path)
 						}
 						else
 						{
-							Log_Add(0, "WARNING: models loading option \"%s\" not known", file.words[pos]);
+							Log_Add(-1, "models loading option \"%s\" not known", file.words[pos]);
 							++pos;
 						}
 					}
@@ -216,11 +216,11 @@ bool load_track (const char *path)
 						pos = 4;
 					}
 					else
-						Log_Add(0, "WARNING: surface type must be either global or material");
+						Log_Add(-1, "surface type must be either global or material");
 
 					if (!surface)
 					{
-						Log_Add(0, "WARNING: could not find specified surface");
+						Log_Add(-1, "could not find specified surface");
 						continue;
 					}
 
@@ -244,7 +244,7 @@ bool load_track (const char *path)
 						else if (!strcmp(file.words[pos], "rollres"))
 							surface->rollres = atof(file.words[++pos]);
 						else
-							Log_Add(0, "WARNING: models surface option \"%s\" unknown", file.words[pos]);
+							Log_Add(-1, "models surface option \"%s\" unknown", file.words[pos]);
 
 						//one step forward
 						pos+=1;
@@ -252,7 +252,7 @@ bool load_track (const char *path)
 
 				}
 				else
-					Log_Add(0, "WARNING: optional line in geoms.lst malformed");
+					Log_Add(-1, "optional line in geoms.lst malformed");
 
 			}
 			//geom to create
@@ -318,14 +318,14 @@ bool load_track (const char *path)
 			}
 			else
 			{
-				Log_Add(0, "WARNING: did not understand line in geom list...");
+				Log_Add(-1, "did not understand line in geom list...");
 				continue;
 			}
 		}
 	}
 	else
 	{
-		Log_Add(-1, "No geom list for track! Can not create any terrain...");
+		Log_Add(-2, "No geom list for track! Can not create any terrain...");
 		RemoveMeshes();
 		delete track.object;
 		return false;
@@ -357,7 +357,7 @@ bool load_track (const char *path)
 
 				if (!(obj = Module::Load(file.words[1]))) //NULL if failure
 				{
-					Log_Add(-1, "Could not load object \"%s\" (requested by track)", file.words[1]);
+					Log_Add(-2, "Could not load object \"%s\" (requested by track)", file.words[1]);
 					delete track.object;
 					return false;
 				}
@@ -385,13 +385,13 @@ bool load_track (const char *path)
 			}
 			else
 			{
-				Log_Add(0, "WARNING: did not understand line in object list!");
+				Log_Add(-1, "did not understand line in object list!");
 				break;
 			}
 		}
 	}
 	else
-		Log_Add(0, "WARNING: no object list for track, no default objects created");
+		Log_Add(-1, "no object list for track, no default objects created");
 
 	//that's it!
 	return true;

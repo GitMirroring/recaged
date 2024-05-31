@@ -80,9 +80,9 @@ class VBO: public Assets
 			{
 				//...should be a memory issue...
 				if (error == GL_OUT_OF_MEMORY)
-					Log_Add(-1, "Insufficient graphics memory, can not store rendering models...");
+					Log_Add(-2, "Insufficient graphics memory, can not store rendering models...");
 				else //...but might be a coding error
-					Log_Add(-1, "Unexpected opengl error!!! Fix this!");
+					Log_Add(-2, "Unexpected opengl error!!! Fix this!");
 
 				//anyway, we return NULL to indicate failure
 				return NULL;
@@ -215,7 +215,7 @@ Model_Draw *Model_Draw::Quick_Load_Conf(const char *path, const char *file)
 	//if we got no filename from the conf, nothing more to do
 	if (modelconf.model[0]=='\0')
 	{
-		Log_Add(2, "WARNING: could not find model filename in conf \"%s\"", conf);
+		Log_Add(-2, "could not find model filename in conf \"%s\"", conf);
 		return NULL;
 	}
 
@@ -261,7 +261,7 @@ Model_Draw *Model::Create_Draw()
 
 	if (!vcount)
 	{
-		Log_Add(-1, "trimesh is empty (at least no triangles)");
+		Log_Add(-2, "trimesh is empty (at least no triangles)");
 		return NULL;
 	}
 	//mcount is always secured
