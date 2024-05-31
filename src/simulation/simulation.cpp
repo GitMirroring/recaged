@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -81,7 +81,7 @@ bool Simulation_Init(void)
 	dWorldSetContactSurfaceLayer(simulation_thread.world, internal.surface_layer);
 
 	//okay, ready:
-	simulation_thread.runlevel = running;
+	Set_Runlevel(runlevel_running);
 
 	return true;
 }
@@ -101,10 +101,10 @@ int Simulation_Loop (void *d)
 	dReal divided_stepsize = internal.stepsize/internal.multiplier;
 
 	//keep running until done
-	while (simulation_thread.runlevel != done)
+	while (Get_Runlevel() != runlevel_done)
 	{
 		//only if in active mode do we simulate
-		if (simulation_thread.runlevel == running)
+		if (Get_Runlevel() == runlevel_running)
 		{
 			//technically, collision detection doesn't need locking, but this is easier
 			SDL_mutexP(simulation_thread.ode_mutex);

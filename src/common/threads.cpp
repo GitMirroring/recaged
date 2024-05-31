@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2015, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -26,12 +26,34 @@
 Thread interface_thread = thread_defaults;
 Thread simulation_thread = thread_defaults;
 
+
+//simple way of making an atomic state for thread control:
+static runlevel_type Runlevel=runlevel_done;
+static SDL_mutex *runlevel_mutex;
+void Set_Runlevel(runlevel_type runlevel) {
+	SDL_mutexP(runlevel_mutex);
+	Runlevel=runlevel;
+	SDL_mutexV(runlevel_mutex);
+}
+runlevel_type Get_Runlevel() {
+	SDL_mutexP(runlevel_mutex);
+	runlevel_type runlevel=Runlevel;
+	SDL_mutexV(runlevel_mutex);
+	return runlevel;
+}
+
+
+
+
 Uint32 starttime = 0;
 Uint32 racetime = 0;
 void Threads_Launch(void)
 {
 	//start
 	Log_Add (0, "Launching Threads (and race)");
+
+	//for runlevel access
+	runlevel_mutex = SDL_CreateMutex();
 
 	//create mutex for ode locking
 	simulation_thread.ode_mutex = SDL_CreateMutex();
@@ -49,9 +71,6 @@ void Threads_Launch(void)
 	SDL_Thread *simulation = SDL_CreateThread (Simulation_Loop, NULL);
 	Interface_Loop(); //we already got opengl context in main thread
 
-	//just in case, to prevent accidental locks:
-	simulation_thread.runlevel=done;
-
 	//wait for threads
 	SDL_WaitThread (simulation, NULL);
 	racetime = SDL_GetTicks() - starttime;
@@ -61,6 +80,7 @@ void Threads_Launch(void)
 	SDL_DestroyMutex(simulation_thread.sync_mutex);
 	SDL_DestroyCond(simulation_thread.sync_cond);
 	SDL_DestroyMutex(simulation_thread.render_list_mutex);
+	SDL_DestroyMutex(runlevel_mutex);
 
 	//done!
 	Log_Add(0, "Threads (and race) Finished");

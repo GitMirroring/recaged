@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2014, 2015, 2024 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -34,13 +34,11 @@
 #include <ode/ode.h>
 
 //use a "runlevel" (enum) variable to make all threads/loops aware of status
-typedef enum {running, paused, done} runlevel_type;
+//TODO: replace with atomic in the future (SDL2)
+typedef enum {runlevel_running, runlevel_paused, runlevel_done} runlevel_type;
 
 struct Thread {
 	//TODO: type{sim, int, ...}, or dynamic_cast<*>(...) safety checks!
-
-	//for controlling thread (request termination/etc)
-	runlevel_type runlevel;
 
 	//for interface thread
 	bool render_models;
@@ -65,7 +63,6 @@ struct Thread {
 };
 
 const Thread thread_defaults = {
-	done, //runlevel
 	true,
 	true,
 	NULL,
@@ -87,6 +84,12 @@ extern Thread simulation_thread;
 
 //functions for handling the two threads
 void Threads_Launch(void);
+
+//for controlling thread (request termination/etc)
+//never accessed directly, made atomic through mutex
+//TODO: switch to atomic...
+void Set_Runlevel(runlevel_type);
+runlevel_type Get_Runlevel();
 
 bool Interface_Init(bool window, bool fullscreen, int xres, int yres);
 void Interface_Quit(void);

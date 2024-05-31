@@ -393,7 +393,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	*/
 
 	//okay, ready:
-	interface_thread.runlevel = running;
+	Set_Runlevel(runlevel_running);
 
 	//everything ok
 	return true;
@@ -411,7 +411,7 @@ int Interface_Loop ()
 	Uint32 time_old = SDL_GetTicks();
 
 	//only stop render if done with race
-	while (interface_thread.runlevel != done)
+	while (Get_Runlevel() != runlevel_done)
 	{
 		//make sure only render frame after it's been simulated
 		//quckly lock mutex in order to listen to simulation broadcasts
@@ -445,8 +445,7 @@ int Interface_Loop ()
 				break;
 
 				case SDL_QUIT:
-					interface_thread.runlevel = done;
-					simulation_thread.runlevel = done;
+					Set_Runlevel(runlevel_done);
 				break;
 
 				case SDL_ACTIVEEVENT:
@@ -459,8 +458,7 @@ int Interface_Loop ()
 					switch (event.key.keysym.sym)
 					{
 						case SDLK_ESCAPE:
-							interface_thread.runlevel = done;
-							simulation_thread.runlevel = done;
+							Set_Runlevel(runlevel_done);
 						break;
 
 						//box creation
@@ -520,10 +518,10 @@ int Interface_Loop ()
 
 						//pause physics
 						case SDLK_F11:
-							if (simulation_thread.runlevel == paused)
-								simulation_thread.runlevel = running;
+							if (Get_Runlevel() == runlevel_paused)
+								Set_Runlevel(runlevel_running);
 							else
-								simulation_thread.runlevel = paused;
+								Set_Runlevel(runlevel_paused);
 						break;
 
 						//switch what to render
@@ -543,7 +541,7 @@ int Interface_Loop ()
 			}
 
 			//make sure not performing anything else
-			if (interface_thread.runlevel == done)
+			if (Get_Runlevel() == runlevel_done)
 				break;
 
 			//and always send this to profiles
@@ -551,7 +549,7 @@ int Interface_Loop ()
 		}
 
 		//again, not performing anything else
-		if (interface_thread.runlevel == done)
+		if (Get_Runlevel() == runlevel_done)
 			break;
 
 		//(tmp) camera movement keys:
@@ -574,7 +572,7 @@ int Interface_Loop ()
 		//
 
 		//car control
-		if (simulation_thread.runlevel == running)
+		if (Get_Runlevel() ==runlevel_running)
 			Profile_Input_Step(delta);
 
 
