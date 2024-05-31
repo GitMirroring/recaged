@@ -382,6 +382,9 @@ bool Directories::Init(	const char *arg0,
 
 	//states
 	bool found_inst=false;
+#ifdef _WIN32
+	char *w32modpath =NULL;
+#endif
 
 	//
 	//installed data/conf dirs:
@@ -444,10 +447,12 @@ bool Directories::Init(	const char *arg0,
 		//pos==-1 means passed through all without finding separator
 		if (pos>-1)  //found path to installed, check if readable
 		{
-			//copy string to allow modification instead of modifying arg0
 #ifdef _WIN32
-			char *path = wstr;
+			w32modpath = new char[pos+1];
+			memcpy(w32modpath, wstr, sizeof(char)*pos);
+			char *path=w32modpath;
 #else
+			//copy string to allow modification instead of modifying arg0
 			char path[pos+1]; //room for s[0],s[1],s[2],...,s[pos-1],'\0'
 			memcpy(path, arg0, sizeof(char)*pos);
 #endif
@@ -496,7 +501,7 @@ bool Directories::Init(	const char *arg0,
 
 				//pretend like no path was found above, this prevents trying to use
 				//use these directories further as user writeable
-				found_inst=true; //do not allow portable mode
+				found_inst=false; //do not allow portable mode
 			}
 			//if not, there is a path with valid dirs, and it might be used for portable mode...
 		}
@@ -532,8 +537,12 @@ bool Directories::Init(	const char *arg0,
 		//clean upp any remaining string allocations
 		if (w32regpath)
 			delete[] w32regpath;
-#endif
 	}
+	if (w32modpath)
+		delete[] w32modpath;
+#else
+	}
+#endif
 
 
 
@@ -624,7 +633,7 @@ bool Directories::Init(	const char *arg0,
 		//yes, this is not a recommended way of getting it, but it's the only one that
 		//works across all different versions of windows.
 		//TODO: replace with "SHGetFolderPath(NULL,CSIDL_PERSONAL,NULL,0,   result);" in the future!
-		w32regpath = RegToPath(HKEY_CURRENT_USER, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", "Personal");
+		char *w32regpath = RegToPath(HKEY_CURRENT_USER, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", "Personal");
 		if (w32regpath) //ok
 			w32mydocs=w32regpath;
 		else //fallback to user home dir
@@ -637,7 +646,7 @@ bool Directories::Init(	const char *arg0,
 			Log_Add(2, "fallback path to user config directory (XDG_CONFIG_HOME default)");
 #ifdef _WIN32
 		else if ( w32mydocs && Try_Set_Path(&user_conf, WRITE, w32mydocs, "My Games/ReCaged/conf") )
-			Log_Add(2, "fallback, \"native\", path to user config directory (User home or \"My Docs\")");
+			Log_Add(2, "fallback, \"native\", path to user config directory (user Home or \"Documents\")");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_conf, WRITE, var, "/recaged/conf"))
 			Log_Add(0, "WARNING: found no suitable user config directory, using temporary directory instead!");
 #else
@@ -655,7 +664,7 @@ bool Directories::Init(	const char *arg0,
 			Log_Add(2, "fallback path to user data directory (XDG_DATA_HOME default)");
 #ifdef _WIN32
 		else if ( w32mydocs && Try_Set_Path(&user_data, WRITE, w32mydocs, "My Games/ReCaged/data") )
-			Log_Add(2, "fallback, \"native\", path to user data directory (User home or \"My Docs\")");
+			Log_Add(2, "fallback, \"native\", path to user data directory (user Home or \"Documents\")");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_data, WRITE, var, "/recaged/data"))
 			Log_Add(0, "WARNING: found no suitable user data directory, using temporary directory instead!");
 #else
@@ -673,7 +682,7 @@ bool Directories::Init(	const char *arg0,
 			Log_Add(2, "fallback path to user log directory (XDG_STATE_HOME default)");
 #ifdef _WIN32
 		else if ( w32mydocs && Try_Set_Path(&user_log, WRITE, w32mydocs, "My Games/ReCaged") )
-			Log_Add(2, "fallback, \"native\", path to user log directory (User home or \"My Docs\")");
+			Log_Add(2, "fallback, \"native\", path to user log directory (user Home or \"Documents\")");
 		else if ( ((var=getenv("TMP")) || (var=getenv("TEMP"))) && Try_Set_Path(&user_log, WRITE, var, "/recaged"))
 			Log_Add(0, "WARNING: found no suitable user log directory, using temporary directory instead!");
 #else
@@ -682,6 +691,11 @@ bool Directories::Init(	const char *arg0,
 #endif
 		else
 			Log_Add(0, "WARNING: found NO user log directory!");
+
+#ifdef _WIN32
+		if (w32regpath)
+			delete[] w32regpath;
+#endif
 	}
 
 	if (inst_conf) Log_Add(2, "Installed config directory: \"%s\"", inst_conf);
