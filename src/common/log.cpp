@@ -98,6 +98,27 @@ static const char *palette[] = {"\033[0;4;31m", "\033[0;1;36m", "\033[0;1;32m", 
 #endif
 
 
+//text colors if not disabled
+#ifdef LOGCOLOR
+
+static int LAST_LEVEL=INT_MAX;
+#ifdef _WIN32
+#define STDCOLOR if (LAST_LEVEL!=level) {SetConsoleTextAttribute(hConsole, palette[level+1]); LAST_LEVEL=level;}
+#define ERRCOLOR STDCOLOR
+#else
+#define STDCOLOR if (stdcolor && LAST_LEVEL!=level) {fputs(palette[level+1], stdout); LAST_LEVEL=level;}
+#define ERRCOLOR if (errcolor && LAST_LEVEL!=level) {fputs(palette[level+1], stderr); LAST_LEVEL=level;}
+#endif
+
+#else
+#define STDCOLOR
+#define ERRCOLOR
+#endif
+
+
+
+
+
 //assume always called from a logging function (so mutex locked)
 //size:minimum free space required (without \0), 0=increase by LOG_BUFFER_SIZE
 void IncreaseBuffer(size_t size)
@@ -129,6 +150,9 @@ void IncreaseBuffer(size_t size)
 void Log_Init()
 {
 	stdout_verbosity = 1; //make sure
+#ifdef LOGCOLOR
+	LAST_LEVEL = INT_MAX; //also make sure
+#endif
 	logfile = NULL;
 	logbuffer = NULL;
 	bufferpos = 0;
@@ -280,22 +304,6 @@ void Log_Change_Verbosity(int v)
 		/*lacking memory, try again with more*/ \
 		IncreaseBuffer(0); \
 	}
-
-//text colors if not disabled
-#ifdef LOGCOLOR
-
-#ifdef _WIN32
-#define STDCOLOR SetConsoleTextAttribute(hConsole, palette[level+1]);
-#define ERRCOLOR SetConsoleTextAttribute(hConsole, palette[level+1]);
-#else
-#define STDCOLOR if (stdcolor) fputs(palette[level+1], stdout);
-#define ERRCOLOR if (errcolor) fputs(palette[level+1], stderr);
-#endif
-
-#else
-#define STDCOLOR
-#define ERRCOLOR
-#endif
 
 
 

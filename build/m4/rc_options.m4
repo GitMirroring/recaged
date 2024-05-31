@@ -30,7 +30,7 @@ AC_DEFUN([RC_OPTIONS],
 
 #allows disabling of manpage (generation and installation)
 AC_ARG_ENABLE(
-	[color],
+	[logcolor],
 	[AS_HELP_STRING([--disable-logcolor],
 			[Disable color output to terminal @<:@default=no@:>@])], [
 		if test "x$enableval" != "xno"; then
