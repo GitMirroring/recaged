@@ -41,6 +41,7 @@ static char *logbuffer=NULL;
 static size_t bufferpos=0;
 static size_t buffersize=0;
 static SDL_mutex *logmutex = NULL;
+static bool logenabled = false;
 
 //verbosity indicators
 static const char *indicator[] = {"\nERROR: ", "\nWARNING: ", "\n=> ", "-> ", " * "};
@@ -184,16 +185,22 @@ void Log_Init()
 
 	Log_RAM(true);
 	Log_Add(2, "Enabled logging system");
+	logenabled=true;
 }
 
 void Log_Quit()
 {
-	Log_Add(2, "Disabling logging system");
+	if (!logenabled) {
+		return;
+	}
 
+	Log_Add(2, "Disabling logging system");
 	Log_File(NULL); //make sure is closed
 
-	if (logbuffer)
+	if (logbuffer) {
 		delete[] logbuffer;
+		logbuffer = NULL;
+	}
 
 	//reset terminal colours
 #ifdef LOGCOLOR
@@ -208,8 +215,12 @@ void Log_Quit()
 	}
 #endif
 #endif
+	fflush(stdout);
+	fflush(stderr);
 
 	SDL_DestroyMutex(logmutex);
+
+	logenabled=false;
 }
 
 void Log_RAM(bool ram)

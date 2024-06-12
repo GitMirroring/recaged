@@ -39,6 +39,17 @@
 #include "assets/car.hpp"
 
 
+//handle graceful cleanup of SDL stuff and log (like reset terminal colours)
+#include <signal.h>
+static void sigabrt_handler(int signal) {
+	Log_Quit();
+	SDL_Quit();
+}
+static void exit_handler(void)
+{
+	Log_Quit();
+	SDL_Quit();
+}
 
 //
 //tmp:
@@ -273,6 +284,10 @@ static const struct option options[] =
 //main function, will change a lot in future versions...
 int main (int argc, char *argv[])
 {
+	//make sure to clean up some stuff in case of failures
+	signal(SIGABRT, sigabrt_handler);
+	atexit(exit_handler);
+
 	//make sure we can print (allocates a mutex before SDL_Init, but seems
 	//safe anyway, I think...)
 	Log_Init();

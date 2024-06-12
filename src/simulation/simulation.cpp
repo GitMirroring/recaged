@@ -41,6 +41,23 @@
 #include "interface/render_list.hpp"
 
 
+//handle ODE messages through Log system
+static void Log_Add_ODE(int level, const char *log_msg, int num, const char *ode_msg, va_list ode_ap) {
+	char s[1000];
+	vsnprintf (s,sizeof(s),ode_msg,ode_ap);
+	s[sizeof(s)-1] = '\0'; //in case of insane vsnprintf (read: M$ version), ensure string termination...
+	Log_Add(level, log_msg, num, s);
+}
+static void ErrorHandler(int errnum, const char *msg, va_list ap) {
+	Log_Add_ODE(-2, "ODE Error (%d); %s", errnum, msg, ap);
+}
+static void DebugHandler(int errnum, const char *msg, va_list ap) {
+	Log_Add_ODE(-2, "ODE Internal Error (%d); %s", errnum, msg, ap);
+}
+static void MessageHandler(int errnum, const char *msg, va_list ap) {
+	Log_Add_ODE(-1, "ODE Message (%d); %s", errnum, msg, ap);
+}
+
 bool Simulation_Init(void)
 {
 	Log_Add(0, "Initializing simulation");
@@ -54,6 +71,11 @@ bool Simulation_Init(void)
 		Log_Add(-2, "Could not allocate thread data for ODE!");
 		return false;
 	}
+
+	//set up custom error/debug/message handlers (to use recaged logging system instead)
+	dSetErrorHandler(&ErrorHandler);
+	dSetDebugHandler(&DebugHandler);
+	dSetMessageHandler(&MessageHandler);
 
 	simulation_thread.world = dWorldCreate();
 

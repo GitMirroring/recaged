@@ -49,6 +49,7 @@ super good handling :)
    * Realtime log output now also on windows
    * Writes complete log output to log file
    * Errors written to stderr (and displayed in message box on windows)
+   * Errors/messages from ODE are also handled by the logging system
 
  * Interface improvements:
    * Joystick (gamepad) support
