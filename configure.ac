@@ -22,7 +22,7 @@
 #
 
 AC_PREREQ([2.60]) #should work (and be old enough)
-AC_INIT([ReCaged], [0.8.0~git], [rcxslinger@gmail.com], [recaged], [http://recaged.net])
+AC_INIT([ReCaged], [0.8.0~git], [rcxslinger@gmail.com], [recaged], [https://recaged.net])
 AC_CONFIG_HEADERS([src/common/config.h])
 
 # Define codename and year (for title and version printout)

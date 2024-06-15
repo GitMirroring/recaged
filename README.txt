@@ -152,7 +152,7 @@ TODO: build.sh cross compiling!
 First of all, install MinGW (a minimal port of GNU for windows - it provides
 compilers and standard libraries). The latest version can be downloaded here:
 
-http://sourceforge.net/projects/mingw/files/Installer/mingw-get-setup.exe/download
+https://sourceforge.net/projects/mingw/files/Installer/mingw-get-setup.exe/download
 
 TODO: new mingw installer is different, mention installing msys in the new gui,
 finding the shell... 
@@ -346,7 +346,7 @@ TODO: SAVANNAH, hosting
 
 10) [LINKS]
 
-  * ReCaged Homepage:	http://recaged.net/
-  * ReCaged Forum:	http://forum.recaged.net/
+  * ReCaged Homepage:	https://recaged.net/
+  * ReCaged Forum:	https://forum.recaged.net/
   * Page on Savannah:	https://savannah.nongnu.org/projects/recaged/
 
