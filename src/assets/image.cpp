@@ -112,7 +112,7 @@ void Image::Allocate()
 }
 
 //loaders:
-//BMP:
+//BMP (TODO: depends on SDL, WILL be removed in the future!):
 bool Image::Load_BMP(const char *file)
 {
 	Log_Add(2, "Loading image from BMP file \"%s\"", file);
@@ -184,13 +184,13 @@ bool Image::Load_BMP(const char *file)
 //
 
 //error handling...
-void user_error_fn(png_structp png_ptr, png_const_charp error_msg)
+static void user_error_fn(png_structp png_ptr, png_const_charp error_msg)
 {
 	Log_Add(-2, "Error loading PNG: \"%s\"", error_msg);
 	longjmp(png_jmpbuf(png_ptr), 1);
 }
 
-void user_warning_fn(png_structp png_ptr, png_const_charp warning_msg)
+static void user_warning_fn(png_structp png_ptr, png_const_charp warning_msg)
 {
 	Log_Add(-1, "Warning when loading PNG: \"%s\"", warning_msg);
 }

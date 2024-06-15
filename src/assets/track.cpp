@@ -42,7 +42,7 @@ struct Track_Struct track = track_defaults;
 std::vector<Model*> models;
 
 //helper function for finding or loading model files
-Model *FindOrLoadMesh(const char *path, const char *name)
+static Model *FindOrLoadMesh(const char *path, const char *name)
 {
 	//merge path and name (path+/+name+\0)...
 	char file[strlen(path)+1+strlen(name)+1];
@@ -71,7 +71,7 @@ Model *FindOrLoadMesh(const char *path, const char *name)
 }
 
 //remove all loading meshes
-void RemoveMeshes()
+static void RemoveMeshes()
 {
 	for (size_t i=0; i!=models.size(); ++i)
 		delete models[i];

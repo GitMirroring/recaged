@@ -22,7 +22,6 @@
 #include "assets/profile.hpp"
 
 //extract state change for used inputs
-//LUA note: will be performed by a lua "module" in future
 void Profile_Input_Collect(SDL_Event *event)
 {
 	for (Profile *prof=profile_head; prof; prof=prof->next)

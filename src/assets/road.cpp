@@ -204,7 +204,7 @@ struct End
 
 //adds vertices for one section along one block of road
 //performs transformation (morphing between different ends and rotation)
-void GenVertices(std::vector<Vector_Float> *vertices,
+static void GenVertices(std::vector<Vector_Float> *vertices,
 		float *pos, float *rot, bool top, End *oldend, End *newend,
 		float angle, float t, int xres)
 {
@@ -269,10 +269,10 @@ void GenVertices(std::vector<Vector_Float> *vertices,
 }
 
 //for info output
-int triangle_count=0;
+static int triangle_count=0;
 
 //generates indices and normals for one surface of a block of road
-void GenNormalsAndIndices(std::vector<Triangle_Uint> *triangles,
+static void GenNormalsAndIndices(std::vector<Triangle_Uint> *triangles,
 		std::vector<Vector_Float> *vertices, std::vector<Vector_Float> *normals,
 		int start, int xstride, int ystride,
 		int xres, int yres)
@@ -371,7 +371,7 @@ void GenNormalsAndIndices(std::vector<Triangle_Uint> *triangles,
 
 //change rotation matrix, rot, based on derivative of cubic bezier line for road
 //recalculates the other two directions based on old values
-void Rotation(float *rot, float *p0, float *p1, float *p2, float *p3, float t)
+static void Rotation(float *rot, float *p0, float *p1, float *p2, float *p3, float t)
 {
 	//Y=direction
 	float Y[3];
@@ -408,7 +408,7 @@ void Rotation(float *rot, float *p0, float *p1, float *p2, float *p3, float t)
 }
 
 //change position along cubic bezier
-void Position(float *pos, float *p0, float *p1, float *p2, float *p3, float t)
+static void Position(float *pos, float *p0, float *p1, float *p2, float *p3, float t)
 {
 	pos[0]=p0[0]*(1.0-t)*(1.0-t)*(1.0-t) +3.0*p1[0]*(1.0-t)*(1.0-t)*t +3.0*p2[0]*(1.0-t)*t*t +p3[0]*t*t*t;
 	pos[1]=p0[1]*(1.0-t)*(1.0-t)*(1.0-t) +3.0*p1[1]*(1.0-t)*(1.0-t)*t +3.0*p2[1]*(1.0-t)*t*t +p3[1]*t*t*t;

@@ -27,7 +27,7 @@
 #include "body.hpp"
 
 //check for bodies below "restart height"
-//TODO: can use arbitrary geoms and collisions instead, but better when lua
+//TODO: can use a collision plane instead, or run as part of dBodySetMovedCallback
 void Track_Physics_Step()
 {
 	Body *body, *bnext = Body::head;

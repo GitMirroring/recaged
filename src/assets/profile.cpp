@@ -61,7 +61,7 @@ void Profile_Remove_All()
 //6: select camera 2
 //7: select camera 3
 //8: select camera 4
-const char *profile_input_list[] = { "forward", "reverse", "right", "left",
+static const char *profile_input_list[] = { "forward", "reverse", "right", "left",
 	"drift_brake", "camera1", "camera2", "camera3", "camera4" };
 
 
@@ -78,7 +78,7 @@ SDLKey & operator++ (SDLKey & key)
 }
 
 //translate button name to key number
-SDLKey get_key (char *name)
+static SDLKey get_key (char *name)
 {
 	SDLKey key;
 

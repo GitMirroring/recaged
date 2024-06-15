@@ -37,18 +37,18 @@ struct Link
 };
 
 //heads (lists/buffers used)
-Link *geom_depleted=NULL; //=damaged
-Link *geom_triggered=NULL; //=sensor triggered
-//Link *geom_radar=NULL; somehow keep track of all geoms
-Link *body_depleted=NULL; //=damaged
-Link *joint_depleted=NULL; //=damaged
-Link *object_inactive=NULL; //=done
+static Link *geom_depleted=NULL; //=damaged
+static Link *geom_triggered=NULL; //=sensor triggered
+//static Link *geom_radar=NULL; somehow keep track of all geoms
+static Link *body_depleted=NULL; //=damaged
+static Link *joint_depleted=NULL; //=damaged
+static Link *object_inactive=NULL; //=done
 
 //
 //universal buffer processing functions (used through wrappers)
 //
 //add to buffer
-void Push(Link **buffer, void *p)
+static void Push(Link **buffer, void *p)
 {
 	Link *tmp = new Link;
 	tmp->p = p;
@@ -56,7 +56,7 @@ void Push(Link **buffer, void *p)
 	*buffer = tmp;
 }
 //get top and remove from buffer
-void *Pop(Link **buffer)
+static void *Pop(Link **buffer)
 {
 	//end of list?
 	if (!*buffer)
@@ -74,7 +74,7 @@ void *Pop(Link **buffer)
 	return p;
 }
 //remove all matching from buffer
-void RemoveAll(Link **buffer, void *target)
+static void RemoveAll(Link **buffer, void *target)
 {
 	Link *p=*buffer; //points at current event in list
 	Link **pp=&(*buffer); //points at pointer ("next") pointing at current event

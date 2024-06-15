@@ -61,14 +61,14 @@ struct list_buffer
 };
 
 //buffers
-list_buffer buffer1 = {false, 0, 0, NULL, {0,0,0}, {0,0,0, 0,0,0, 0,0,0}, NULL};
-list_buffer buffer2 = {false, 0, 0, NULL, {0,0,0}, {0,0,0, 0,0,0, 0,0,0}, NULL};
-list_buffer buffer3 = {false, 0, 0, NULL, {0,0,0}, {0,0,0, 0,0,0, 0,0,0}, NULL};
+static list_buffer buffer1 = {false, 0, 0, NULL, {0,0,0}, {0,0,0, 0,0,0, 0,0,0}, NULL};
+static list_buffer buffer2 = {false, 0, 0, NULL, {0,0,0}, {0,0,0, 0,0,0, 0,0,0}, NULL};
+static list_buffer buffer3 = {false, 0, 0, NULL, {0,0,0}, {0,0,0, 0,0,0, 0,0,0}, NULL};
 
 //pointers at buffers
-list_buffer *buffer_render = &buffer1;
-list_buffer *buffer_switch = &buffer2;
-list_buffer *buffer_generate = &buffer3;
+static list_buffer *buffer_render = &buffer1;
+static list_buffer *buffer_switch = &buffer2;
+static list_buffer *buffer_generate = &buffer3;
 
 //remove allocated data in buffers
 void Render_List_Clear_Interface()
@@ -253,7 +253,6 @@ void Render_List_Update()
 //just to make it possible to check from outside
 bool Render_List_Updated()
 {
-
 	if (buffer_switch->updated)
 		return true;
 	return false;

@@ -245,7 +245,7 @@ Module *Module::Load(const char *path)
 }
 
 //bind two bodies together using fixed joint (simplify connection of many bodies)
-void debug_joint_fixed(dBodyID body1, dBodyID body2, Object *obj)
+static void debug_joint_fixed(dBodyID body1, dBodyID body2, Object *obj)
 {
 	dJointID joint;
 	joint = dJointCreateFixed (simulation_thread.world, 0);

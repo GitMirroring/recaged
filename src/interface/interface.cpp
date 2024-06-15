@@ -40,11 +40,11 @@
 
 #include "assets/image.hpp"
 
-SDL_Surface *screen;
-Uint32 flags = SDL_OPENGL | SDL_RESIZABLE;
-int bpp;
-int joysticks=0;
-SDL_Joystick **joystick;
+static SDL_Surface *screen;
+static Uint32 flags = SDL_OPENGL | SDL_RESIZABLE;
+static int bpp;
+static int joysticks=0;
+static SDL_Joystick **joystick;
 
 //TMP: keep track of demo object creation stuff
 Module *box = NULL;
@@ -58,13 +58,13 @@ float view_angle_rate_y=0.0;
 //
 
 //remember if rendering background or not
-bool background = true;
+static bool background = true;
 //
 
 //for vbo handling (for splash screen)
 #define BUFFER_OFFSET(i) ((char *)NULL + (i))
 
-void Resize (int new_w, int new_h)
+static void Resize (int new_w, int new_h)
 {
 	Log_Add(1, "Resizing to: %dx%d in pixels", new_w, new_h);
 	screen = SDL_SetVideoMode (new_w, new_h, bpp, flags);

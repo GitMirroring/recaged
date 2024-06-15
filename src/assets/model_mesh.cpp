@@ -31,7 +31,7 @@
 
 //override index when merging of contacts (tmp solution until next version of ode!)
 //(see Geom *Model_Mesh::Create_Mesh(Object *obj) below for details)
-int mergecallback(dGeomID geom, int index1, int index2)
+static int mergecallback(dGeomID geom, int index1, int index2)
 {
 	//probably needs better decision on which to use... but hey, this is hackish anyway!
 	return index1; //set index to first

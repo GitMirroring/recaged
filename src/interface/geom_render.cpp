@@ -39,8 +39,8 @@ int geom_render_level = 0;
 
 //only allocate memory and buffers _if_ going to render
 //(and then keep the memory until end of race)
-bool Got_Buffers = false;
-GLuint vertexVBO, colourVBO, indexVBO;
+static bool Got_Buffers = false;
+static GLuint vertexVBO, colourVBO, indexVBO;
 
 //vertices
 struct geom_vertex {
@@ -51,24 +51,24 @@ struct geom_vertex {
 	float g;
 	float b;
 };
-geom_vertex *vertices; //when building
-geom_vertex *v; //pointer for easily looping through
+static geom_vertex *vertices; //when building
+static geom_vertex *v; //pointer for easily looping through
 
 //indices
 struct geom_index {
 	unsigned int a;
 	unsigned int b;
 };
-geom_index *indices; //when building
-geom_index *i; //pointer
+static geom_index *indices; //when building
+static geom_index *i; //pointer
 
 //keep track, so not overflowing
-unsigned int vertex_size, index_size;
-unsigned int vertex_usage, index_usage;
+static unsigned int vertex_size, index_size;
+static unsigned int vertex_usage, index_usage;
 
 
 //makes sure got big enough index/vertex buffers
-void Assure_Memory(unsigned int vertex_needed, unsigned int index_needed)
+static void Assure_Memory(unsigned int vertex_needed, unsigned int index_needed)
 {
 	int v_lacking = vertex_needed-(vertex_size-vertex_usage);
 	int i_lacking = index_needed-(index_size-index_usage);
@@ -112,7 +112,7 @@ void Assure_Memory(unsigned int vertex_needed, unsigned int index_needed)
 }
 
 //creates vbo and allocates memory
-void Geom_Render_Create()
+static void Geom_Render_Create()
 {
 	Log_Add(1, "generating buffers for geom rendering");
 
@@ -193,8 +193,8 @@ void Geom_Render_Clear()
 
 
 //change colour:
-float colour[3];
-void Volume_Colour(float v)
+static float colour[3];
+static void Volume_Colour(float v)
 {
 	//pseudorandom colour:
 	colour[0]= (1.6*v);

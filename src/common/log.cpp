@@ -126,7 +126,7 @@ static int LAST_LEVEL=INT_MAX;
 
 //assume always called from a logging function (so mutex locked)
 //size:minimum free space required (without \0), 0=increase by LOG_BUFFER_SIZE
-void IncreaseBuffer(size_t size)
+static void IncreaseBuffer(size_t size)
 {
 	//increase size
 	if (size==0) //once
@@ -258,7 +258,7 @@ bool Log_File(const char *file)
 			//if we got (possibly) log messages already stored:
 			if (logram)
 			{
-				Log_Add(2, "Writing existing log (including this line!) to file...");
+				Log_Add(2, "Writing existing log (including this and the previous line!) to file...");
 				fputs(logbuffer, logfile);
 			}
 		}
