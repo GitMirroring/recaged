@@ -60,7 +60,7 @@ static void exit_handler(void)
 //try to load "tmp menu selections" for menu simulation
 //what we do is try to open this file, and then try to find menu selections in it
 //note: if selections are not found, will still fall back on safe defaults
-bool tmp_menus()
+static bool tmp_menus()
 {
 	std::string sprofile, sworld, strack, steam, scar, swheel; //easy text manipulation...
 	Directories dirs; //for finding
@@ -80,11 +80,11 @@ bool tmp_menus()
 		return false; //GOTO: profile menu
 
 
-	//initiate simulation
+	//initialize simulation
 	if (!Simulation_Init())
 	{
 		//menu: warn and quit!
-		Interface_Quit();
+		//Interface_Quit();
 		return false;
 	}
 
@@ -433,6 +433,7 @@ Options for overriding normal (automatic) directory detection:\n\
 	//unlikely to fail, but still possible (if incorrect path overriding or something)
 	if (!Directories::Init(argv[0], inst_force, port_force, inst_overr, user_overr)) {
 		Log_Quit();
+		SDL_Quit();
 		return -1;
 	}
 
@@ -508,6 +509,7 @@ Log_puts(0, "\n - See README for more info -\n\n");
 	//initiate interface
 	if (!Interface_Init(window, fullscreen, xres, yres)) {
 		Log_Quit();
+		SDL_Quit();
 		return -1;
 	}
 
@@ -517,6 +519,7 @@ Log_puts(0, "\n - See README for more info -\n\n");
 	if (!tmp_menus()) {
 		Log_Add(-2, "One or more errors, can not start!");
 		Log_Quit();
+		SDL_Quit();
 		return -1; //just quit if failure
 	}
 	//
