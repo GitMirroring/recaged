@@ -64,11 +64,18 @@ class Directories
 		const char *Path(); //return again
 
 	private:
+		//strings for paths found by Init:
+		static char *user_conf, *user_data, *user_log;
+		static char *inst_conf, *inst_data;
+
+		//utility functions for Init:
 		static bool Check_Path(char*path, dir_operation op); //NOTE: requires non-const string
 		static bool Try_Set_Path(char **target, dir_operation op,
 				const char *path1, const char *path2);
-		static char *user_conf, *user_data, *user_log;
-		static char *inst_conf, *inst_data;
+		static char *Try_Local_Path(const char *arg0);
+		static bool Try_Installed_Path(const char *local_path);
+		static void Try_User_Path();
+		static bool Try_Portable_Path();
 
 		bool Try_Set_File(dir_operation op,
 				const char *path1, const char *path2);
