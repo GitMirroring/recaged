@@ -98,7 +98,7 @@ w32inst)
 	if [ ! -e configure ]
 	then
 		echo "Creating autoconf script"
-		autoreconf -fvi || exit 1
+		autoreconf -i || exit 1
 	fi
 
 	#try building
@@ -387,7 +387,7 @@ w32quick)
 	if [ ! -e configure ]
 	then
 		echo "Creating autoconf script"
-		autoreconf -fvi || exit 1
+		autoreconf -i || exit 1
 	fi
 
 	echo "./configure..."
@@ -404,7 +404,7 @@ osxquick)
 	if [ ! -e configure ]
 	then
 		echo "Creating autoconf script"
-		autoreconf -fvi || exit 1
+		autoreconf -i || exit 1
 	fi
 	./configure CPPFLAGS=-I/opt/local/include LDFLAGS=-L/opt/local/lib || exit 1
 	echo "TODO: package it up..."
