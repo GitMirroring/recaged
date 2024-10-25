@@ -320,7 +320,13 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 		return false;
 	}
 
-	//not 1.5
+	//need at least GL 1.1
+	if (!GLEW_VERSION_1_1) {
+		Log_Add(-2, "You do not have OpenGL 1.1. Your GL version is: \"%s\"", glGetString(GL_VERSION));
+		return false;
+	}
+
+	//not 1.5, might still be possible to solve by extension
 	if (!GLEW_VERSION_1_5)
 	{
 		if (GLEW_ARB_vertex_buffer_object) {
