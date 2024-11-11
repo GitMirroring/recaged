@@ -293,16 +293,16 @@ int main (int argc, char *argv[])
 	Log_Init();
 
 	//use getopt_long to parse options to override defaults:
-	char c;
+	int opt;
 	bool window=false, fullscreen=false;
 	int xres=0, yres=0;
 	char *inst_overr=NULL, *user_overr=NULL, *conf_overr=NULL;
 	bool inst_force=false, port_force=false;
 
 	//TODO: might want to compare optind and argc afterwards to detect missing or extra arguments (like file)
-	while ( (c = getopt_long(argc, argv, "hVc:vqwfx:y:p::u::i::", options, NULL)) != -1 )
+	while ( (opt = getopt_long(argc, argv, "hVc:vqwfx:y:p::u::i::", options, NULL)) != -1 )
 	{
-		switch(c)
+		switch(opt)
 		{
 			case 'V':
 				Log_puts(1, "ReCaged " PACKAGE_VERSION " \"" PACKAGE_CODENAME "\"\nCopyright (C) " PACKAGE_YEAR " Mats Wahlberg\n");
