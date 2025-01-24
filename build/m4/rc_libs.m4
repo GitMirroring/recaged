@@ -294,43 +294,6 @@ if test "$RC_TARGET" = "w32" && test "$STATIC" = "yes"; then
 	RC_LIBS="$RC_LIBS -Wl,-Bdynamic"
 fi
 
-
-#TODO: SDL2 finds GL/GLES libs at runtime, remove this!
-#GL (never static):
-RC_CHECK_PROG([$PKG_CONFIG], [--cflags gl], [--libs gl],
-[
-	AC_MSG_WARN([Attempting to guess configuration for GL using ac_check_* macros])
-
-	#here's a fun part: both w32 and osx like to break naming conventions for opengl...
-	if test "$RC_TARGET" = "osx"; then
-		AC_CHECK_HEADER([OpenGL/gl.h],, [ AC_MSG_ERROR([Header for GL appears to be missing, you go and figure this one out]) ])
-	else
-		AC_CHECK_HEADER([GL/gl.h],, [ AC_MSG_ERROR([Header for GL appears to be missing, install libgl1-mesa-dev or similar]) ])
-	fi
-
-	#also GL libraries got unreliable symbols (so just check for dummy main)
-	case "$RC_TARGET" in
-
-	w32)
-		AC_CHECK_LIB([opengl32], [main],
-			[RC_LIBS="$RC_LIBS -lopengl32"],
-			[AC_MSG_ERROR([GL library appears to be missing, install libgl1-mesa or similar])])
-		;;
-
-	osx)
-		AC_MSG_WARN([Just guessing "-framework OpenGL" can be used for linking gl library, no guarantees!])
-		RC_LIBS="$RC_LIBS -framework OpenGL"
-		;;
-	
-	*)
-		AC_CHECK_LIB([GL], [main],
-			[RC_LIBS="$RC_LIBS -lGL"],
-			[AC_MSG_ERROR([GL library appears to be missing, install libgl1-mesa or similar])])
-		;;
-	esac
-
-])
-
 #make available
 AC_SUBST(RC_FLAGS)
 AC_SUBST(RC_LIBS)
