@@ -156,6 +156,7 @@ Profile *Profile_Load (const char *path)
 			//got here if no match above
 			if (i==9)
 				Log_Add(-1, "Invalid/malformed input mapping, named \"%s\"", file.words[0]);
+
 		}
 	}
 	else

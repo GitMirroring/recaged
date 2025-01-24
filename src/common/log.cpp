@@ -71,8 +71,14 @@ static const WORD palette[] = {FOREGROUND_RED|FOREGROUND_INTENSITY,
 	FOREGROUND_GREEN|FOREGROUND_BLUE|FOREGROUND_INTENSITY,
 	FOREGROUND_GREEN|FOREGROUND_INTENSITY, FOREGROUND_INTENSITY};
 #else
-static const char *palette[] = {"\033[0;1;4;31m", "\033[0;1;4;33m",
+//on most terminals, can use colour+bold+underline
+static const char *palette_full[] = {"\033[0;1;4;31m", "\033[0;1;4;33m",
 	"\033[0;1;36m", "\033[0;1;32m", "\033[0;2;37m"};
+//on some terminals ("linux" tty's) underline causes issues
+static const char *palette_safe[] = {"\033[0;1;31m", "\033[0;1;33m",
+	"\033[0;1;36m", "\033[0;1;32m", "\033[0;2;37m"};
+//choice of palette, adjusted at Init
+static const char **palette=palette_safe;
 
 //colours:
 //31 = red
@@ -177,16 +183,42 @@ void Log_Init()
 	origattributes = info.wAttributes;
 #else
 	//could probably assign directly, but technically different types...
+	//TODO: should probably check errno...
 	stdcolor=isatty(STDOUT_FILENO)? true: false;
 	errcolor=isatty(STDERR_FILENO)? true: false;
 
-	//TODO: should probably check errno...
+	//check for terminals with good output style support
+	char *term_var = getenv("TERM");
+	if (	strncmp(term_var, "xterm", 5) ==0    || //xterm*
+		strncmp(term_var, "rxvt", 4) ==0     || //rxvt*
+		strncmp(term_var, "konsole", 7) ==0) {  //konsole*
+		palette=palette_full; //with underline
+	}
+	else {
+		palette=palette_safe; //only colour and bold
+	}
+
 #endif
 #endif
 
 	Log_RAM(true);
-	Log_Add(2, "Enabled logging system");
 	logenabled=true;
+	Log_Add(2, "Enabled logging system");
+
+	//just for info
+#ifdef LOGCOLOR
+#ifndef _WIN32
+	if (palette==palette_full) {
+		//this one will typically only be visible in the log file
+		Log_Add(2, "Terminal type \"%s\", assuming full support for colours, bold, underline", term_var);
+	}
+	else {
+		Log_Add(1, "Terminal type \"%s\", assuming limited support for colours, bold", term_var);
+	}
+#endif
+#else
+	Log_Add(1, "Terminal colour output disabled during build");
+#endif
 }
 
 void Log_Quit()

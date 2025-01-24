@@ -114,7 +114,7 @@ bool Text_File::Read_Line ()
 
 bool Text_File::Seek_First()
 {
-	char c;
+	int c;
 	while (true)
 	{
 		c = fgetc(fp);
