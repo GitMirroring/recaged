@@ -1,4 +1,4 @@
- Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023 Mats Wahlberg
+ Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2023, 2025 Mats Wahlberg
 
  Copying and distribution of this file, with or without modification,
  are permitted in any medium without royalty provided the copyright
@@ -8,6 +8,25 @@
 TODO: more info in header!
 
 User visible changes/noteworthy changes:
+
+?/?/? - ReCaged 0.9.0 "..."
+ * SDL2
+   * KMS
+   * Wayland
+   * android
+   * error box
+Gamepads:
+   * hotplugging
+   * Improved consistent layouts for most gamepads
+   * and workarounds for peculiar gamepads
+   * Default mapping similar to original games
+   * Quit by start/back/select buttons
+
+   * Camera zoom in/out like in original games
+
+Graphics backend/drivers:
+  * OpenGL, OpenGL ES linked at runtime
+
 
 ?/?/? - ReCaged 0.8.0 "The Devil's Mind is an Idle Workshop"
 ---------------------------------------------------------------

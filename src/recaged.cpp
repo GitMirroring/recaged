@@ -23,7 +23,7 @@
 #include <config.h>
 
 //Required stuff:
-#include <SDL/SDL.h>
+#include <SDL.h>
 #include <getopt.h>
 
 //local stuff:

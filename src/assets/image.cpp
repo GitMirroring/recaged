@@ -22,7 +22,7 @@
 //
 //for vbo 3d rendering trimesh:
 //
-#include <SDL/SDL.h>
+#include <SDL.h>
 #include <GL/glew.h>
 #include <png.h>
 #include <jpeglib.h>

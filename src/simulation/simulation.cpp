@@ -19,8 +19,8 @@
  * along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
  */ 
 
-#include <SDL/SDL_timer.h>
-#include <SDL/SDL_mutex.h>
+#include <SDL_timer.h>
+#include <SDL_mutex.h>
 #include <ode/ode.h>
 
 #include "common/threads.hpp"

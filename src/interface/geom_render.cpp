@@ -584,7 +584,7 @@ void Geom_Render()
 		glEnable (GL_DEPTH_TEST);
 
 	//disable here, if enabled
-	if (internal.msaa)
+	if (drawable_msaa)
 		glDisable(GL_MULTISAMPLE);
 
 	//(I wounder if this is deprecated in latest ogl?)

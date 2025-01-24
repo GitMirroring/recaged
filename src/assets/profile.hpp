@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2015, 2025 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -22,7 +22,7 @@
 #ifndef _ReCaged_PROFILE_H
 #define _ReCaged_PROFILE_H
 
-#include "SDL/SDL_keyboard.h"
+#include "SDL_keyboard.h"
 
 #include "simulation/joint.hpp"
 #include "car.hpp"
@@ -46,19 +46,19 @@ struct Profile {
 	//player inputs
 	struct {
 		//states
-		bool key_state, button_state, hat_state;
+		bool key_state, button_state;
 		dReal axis_state;
 
-		//mapping:
-		SDLKey key;
+		//mappings:
 
-		Uint8 axis;
+		//keyboard:
+		SDL_Scancode key;
+
+		//controller:
+		SDL_GameControllerAxis axis;
 		Sint16 axis_min, axis_max;
 
-		Uint8 button;
-
-		Uint8 hat;
-		Uint8 hatpos;
+		SDL_GameControllerButton button;
 	} input[9];
 
 	//for list
@@ -77,16 +77,16 @@ const Profile profile_defaults = {
 	//default camera setting
 	3,
 	//control+camera selection keys
-	{ //set states to false/0, set default inputs. 255 are unmapped (override in keys.lst)
-	{false, false, false, 0.0,	SDLK_UP,	1, -500, -32000, 0, 0, SDL_HAT_UP}, //accelerate
-	{false, false, false, 0.0,	SDLK_DOWN,	1, 500, 32000, 1, 0, SDL_HAT_DOWN}, //reverse
-	{false, false, false, 0.0,	SDLK_RIGHT,	0, 500, 32000, 255, 0, SDL_HAT_RIGHT}, //right
-	{false, false, false, 0.0,	SDLK_LEFT,	0, -500, -32000, 255, 0, SDL_HAT_LEFT}, //left
-	{false, false, false, 0.0,	SDLK_SPACE,	255, -200, -32768, 2, 255, SDL_HAT_CENTERED}, //drift brakes
-	{false, false, false, 0.0,	SDLK_F1,	255, -200, -32768, 3, 255, SDL_HAT_CENTERED}, //cam1
-	{false, false, false, 0.0,	SDLK_F2,	255, -200, -32768, 4, 255, SDL_HAT_CENTERED}, //cam2
-	{false, false, false, 0.0,	SDLK_F3,	255, -200, -32768, 5, 255, SDL_HAT_CENTERED}, //cam3
-	{false, false, false, 0.0,	SDLK_F4,	255, -200, -32768, 6, 255, SDL_HAT_CENTERED}  //cam4
+	{ //set states to false/0, set default inputs. Override in keys.lst
+	{false, false, 0.0,	SDL_SCANCODE_UP,	SDL_CONTROLLER_AXIS_TRIGGERRIGHT,500, 32000,	SDL_CONTROLLER_BUTTON_A}, //accelerate
+	{false, false, 0.0,	SDL_SCANCODE_DOWN,	SDL_CONTROLLER_AXIS_TRIGGERLEFT,500, 32000,	SDL_CONTROLLER_BUTTON_Y}, //reverse
+	{false, false, 0.0,	SDL_SCANCODE_RIGHT,	SDL_CONTROLLER_AXIS_LEFTX,	500, 32000,	SDL_CONTROLLER_BUTTON_DPAD_RIGHT}, //right
+	{false, false, 0.0,	SDL_SCANCODE_LEFT,	SDL_CONTROLLER_AXIS_LEFTX,	-500, -32000,	SDL_CONTROLLER_BUTTON_DPAD_LEFT}, //left
+	{false, false, 0.0,	SDL_SCANCODE_SPACE,	SDL_CONTROLLER_AXIS_INVALID,	0, 0,		SDL_CONTROLLER_BUTTON_X}, //drift brakes
+	{false, false, 0.0,	SDL_SCANCODE_F1,	SDL_CONTROLLER_AXIS_INVALID,	0, 0,		SDL_CONTROLLER_BUTTON_INVALID}, //cam1
+	{false, false, 0.0,	SDL_SCANCODE_F2,	SDL_CONTROLLER_AXIS_INVALID,	0, 0,		SDL_CONTROLLER_BUTTON_INVALID}, //cam2
+	{false, false, 0.0,	SDL_SCANCODE_F3,	SDL_CONTROLLER_AXIS_INVALID,	0, 0,		SDL_CONTROLLER_BUTTON_INVALID}, //cam3
+	{false, false, 0.0,	SDL_SCANCODE_F4,	SDL_CONTROLLER_AXIS_INVALID,	0, 0,		SDL_CONTROLLER_BUTTON_INVALID}  //cam4
 	}};
 
 

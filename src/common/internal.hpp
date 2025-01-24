@@ -53,8 +53,8 @@ extern struct internal_struct {
 
 	//graphics
 	int res[2]; //resolution
-	bool culling;
 	bool fullscreen;
+	bool culling;
 	int msaa;
 	int filter;
 	bool separate_specular;
@@ -80,8 +80,8 @@ const struct internal_struct internal_defaults = {
 	true,
 	//graphics
 	{1280,720},
-	true,
 	false,
+	true,
 	4,
 	1,
 	true,

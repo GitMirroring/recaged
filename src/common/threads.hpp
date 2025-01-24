@@ -30,7 +30,7 @@
 #ifndef _ReCaged_THREADS_H
 #define _ReCaged_THREADS_H
 
-#include <SDL/SDL_mutex.h>
+#include <SDL_mutex.h>
 #include <ode/ode.h>
 
 //use a "runlevel" (enum) variable to make all threads/loops aware of status
@@ -93,6 +93,8 @@ runlevel_type Get_Runlevel();
 
 bool Interface_Init(bool window, bool fullscreen, int xres, int yres);
 void Interface_Quit(void);
+void Interface_ShowError(const char* msg);
+extern bool drawable_msaa;
 bool Simulation_Init(void);
 void Simulation_Quit (void);
 

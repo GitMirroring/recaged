@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2025 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -65,32 +65,6 @@ static const char *profile_input_list[] = { "forward", "reverse", "right", "left
 	"drift_brake", "camera1", "camera2", "camera3", "camera4" };
 
 
-// required to iterate through an enum in C++
-template <class Enum>
-Enum & enum_increment(Enum & value, Enum begin, Enum end)
-{
-	return value = (value == end) ? begin : Enum(value + 1);
-}
-
-SDLKey & operator++ (SDLKey & key)
-{
-	return enum_increment(key, SDLK_FIRST, SDLK_LAST);
-}
-
-//translate button name to key number
-static SDLKey get_key (char *name)
-{
-	SDLKey key;
-
-	for (key=SDLK_FIRST; key<SDLK_LAST; ++key)
-		if (strcmp(SDL_GetKeyName(key), name) == 0)
-			return key;
-
-	//we only get here if no match found
-	Log_Add(-1, "Key name %s didn't match any known key!", name);
-	return SDLK_UNKNOWN;
-}
-
 //load profile (conf and key list)
 Profile *Profile_Load (const char *path)
 {
@@ -136,9 +110,9 @@ Profile *Profile_Load (const char *path)
 	{
 		while (file.Read_Line())
 		{
-
-			//find match
-			for (int i=0; i<9; ++i)
+			int i;
+			//find matching input map name
+			for (i=0; i<9; ++i)
 			{
 				//match!
 				if (!strcmp(profile_input_list[i], file.words[0]))
@@ -147,42 +121,41 @@ Profile *Profile_Load (const char *path)
 					//they're safe and will be replaced when moving to lua
 					if (file.word_count == 3 && !strcmp(file.words[1], "key")) //keyboard
 					{
-						prof->input[i].key = get_key(file.words[2]);
-						if (prof->input[i].key == SDLK_UNKNOWN)
+						prof->input[i].key = SDL_GetScancodeFromName(file.words[2]);
+						if (prof->input[i].key == SDL_SCANCODE_UNKNOWN)
 							Log_Add(-1, "Ignoring invalid keyboard button \"%s\"", file.words[2]);
 					}
 					else if (file.word_count == 5 && !strcmp(file.words[1], "axis")) //joystick axis
 					{
-						prof->input[i].axis = atoi (file.words[2]);
+						prof->input[i].axis = SDL_GameControllerGetAxisFromString(file.words[2]);
+						if (prof->input[i].axis == SDL_CONTROLLER_AXIS_INVALID)
+							Log_Add(-1, "Ignoring invalid controller axis \"%s\"", file.words[2]);
+
+						//TODO: should probably check if these are valid...
 						prof->input[i].axis_min = atoi (file.words[3]);
 						prof->input[i].axis_max = atoi (file.words[4]);
 					}
 					else if (file.word_count == 3 && !strcmp(file.words[1], "button")) //joystick button
 					{
-						prof->input[i].button = atoi (file.words[2]);
+						prof->input[i].button = SDL_GameControllerGetButtonFromString(file.words[2]);
+						if (prof->input[i].button == SDL_CONTROLLER_BUTTON_INVALID)
+							Log_Add(-1, "Ignoring invalid controller button \"%s\"", file.words[2]);
 					}
-					else if (file.word_count == 4 && !strcmp(file.words[1], "hat")) //joystick hat
-					{
-						prof->input[i].hat = atoi (file.words[2]);
-
-						if (!strcmp(file.words[3], "up"))
-							prof->input[i].hatpos = SDL_HAT_UP;
-						else if (!strcmp(file.words[3], "down"))
-							prof->input[i].hatpos = SDL_HAT_DOWN;
-						else if (!strcmp(file.words[3], "right"))
-							prof->input[i].hatpos = SDL_HAT_RIGHT;
-						else if (!strcmp(file.words[3], "left"))
-							prof->input[i].hatpos = SDL_HAT_LEFT;
+					else {
+						if (file.word_count <= 1)
+							Log_Add(-1, "Missing input binding for \"%s\"", file.words[0]);
 						else
-						{
-							prof->input[i].hat=255;
-							Log_Add(-1, "Ignoring invalid joystick hat direction \"%s\"", file.words[2]);
-						}
+							Log_Add(-1, "Incomplete or invalid input type \"%s\"", file.words[1]);
 					}
-					else
-						Log_Add(-1, "Invalid/malformed input action \"%s\"", file.words[0]);
+
+					//stop further searching
+					break;
 				}
 			}
+
+			//got here if no match above
+			if (i==9)
+				Log_Add(-1, "Invalid/malformed input mapping, named \"%s\"", file.words[0]);
 		}
 	}
 	else

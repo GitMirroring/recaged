@@ -22,7 +22,8 @@
 //Autoconf results and settings
 #include <config.h>
 
-#include <SDL/SDL.h>
+#include <SDL.h>
+#include <SDL_messagebox.h>
 #include <GL/glew.h>
 
 #include "common/internal.hpp"
@@ -40,11 +41,14 @@
 
 #include "assets/image.hpp"
 
-static SDL_Surface *screen;
-static Uint32 flags = SDL_OPENGL | SDL_RESIZABLE;
-static int bpp;
-static int joysticks=0;
-static SDL_Joystick **joystick;
+static SDL_Window *window;
+static SDL_GLContext context;
+static Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
+static const char title[]="ReCaged  " PACKAGE_VERSION "  \"" PACKAGE_CODENAME "\""; //window title
+
+//exposed properties
+static int drawable_w,drawable_h; //resolution (in pixels!) of window
+bool drawable_msaa; //has msaa ready
 
 //TMP: keep track of demo object creation stuff
 Module *box = NULL;
@@ -64,20 +68,14 @@ static bool background = true;
 //for vbo handling (for splash screen)
 #define BUFFER_OFFSET(i) ((char *)NULL + (i))
 
-static void Resize (int new_w, int new_h)
+static void Resize()
 {
-	Log_Add(1, "Resizing to: %dx%d in pixels", new_w, new_h);
-	screen = SDL_SetVideoMode (new_w, new_h, bpp, flags);
+	//note: SDL_GL_GetDrawableSize() has been replaced by SDL_GetWindowSizeInPixels() in SDL3
+	//and later versions of SDL2, but remains the reliable solution across all versions of SDL2.
+	SDL_GL_GetDrawableSize(window, &drawable_w, &drawable_h);
+	Log_Add(2, "Resizing to: %dx%d in pixels",drawable_w,drawable_h);
 
-	if (!screen)
-	{
-		Log_Add(0, "Warning: Could not update video mode on resize!");
-		return; //can't really quit here, just don't do anything
-	}
-	int w=screen->w;
-	int h=screen->h;
-
-	glViewport (0,0,w,h);
+	glViewport (0,0,drawable_w,drawable_h);
 	glMatrixMode (GL_PROJECTION);
 	glLoadIdentity();
 
@@ -88,7 +86,7 @@ static void Resize (int new_w, int new_h)
 	if (internal.vfov) { //fixed vertical
 		angle = ( (internal.vfov/2.0) * M_PI/180);
 		view_angle_rate_y = tan(angle);
-		view_angle_rate_x = view_angle_rate_y * ((GLfloat) w/h);
+		view_angle_rate_x = view_angle_rate_y * ((GLfloat) drawable_w/drawable_h);
 
 		//just for info below
 		angle=atan(view_angle_rate_x);
@@ -100,18 +98,18 @@ static void Resize (int new_w, int new_h)
 		else //dynamic
 		{
 			//angle between w/2 (distance from center of screen to right edge) and players eye distance
-			angle = atan( (((GLfloat) w)/2.0)/internal.dist );
+			angle = atan( (((GLfloat) drawable_w)/2.0)/internal.dist );
 		}
 
 		//useful for more things:
 		//x = rate*depth
 		view_angle_rate_x = tan(angle);
 		//y = rate*depth (calculated from ratio of window resolution aspect)
-		view_angle_rate_y = view_angle_rate_x * ((GLfloat) h/w);
+		view_angle_rate_y = view_angle_rate_x * ((GLfloat) drawable_h/drawable_w);
 		//
 	}
 
-	Log_Add(1, "Window resize: %dx%d, horizontal FOV: %f", w, h, 2*angle*180/M_PI);
+	Log_Add(1, "Window resize: %dx%d, horizontal FOV: %f", drawable_w, drawable_h, 2*angle*180/M_PI);
 
 
 	//x position at close clipping
@@ -129,7 +127,8 @@ static void Resize (int new_w, int new_h)
 
 
 //simple rendering of image (splash screen) when loading
-bool Interface_Splash(const char *file, int screenx, int screeny)
+//TODO: make static (right now it is a "friend" of the Image_Texture class)
+bool Splash(const char *file)
 {
 	Log_Add(2, "Using \"%s\" for splash screen", file);
 
@@ -149,26 +148,26 @@ bool Interface_Splash(const char *file, int screenx, int screeny)
 
 	//create quad for rendering it
 	GLfloat imageratio= (GLfloat)image.Width() / (GLfloat)image.Height();
-	GLfloat screenratio = (GLfloat)screenx / (GLfloat)screeny;
+	GLfloat screenratio = (GLfloat)drawable_w / (GLfloat)drawable_h;
 	GLfloat x,y; //size of quad
 
 	//wider than window, fill width (border above/below)
 	if (imageratio > screenratio)
 	{
-		x=(GLfloat)screenx; //100%
+		x=(GLfloat)drawable_w; //100%
 		y=(x/imageratio); //=x*height/width
 	}
 	//narrower than window (fill height, borders on sides)
 	else
 	{
-		y=(GLfloat)screeny;
+		y=(GLfloat)drawable_h;
 		x=(y*imageratio);
 	}
 
 	//x and y gives us the bottom-right corner of the quad, if also got the
 	//top-left corner. enter x0 and y0!
-	GLfloat x0=((GLfloat)screenx-x)/2.0; //half of unused screen area (if any)
-	GLfloat y0=((GLfloat)screeny-y)/2.0; //-''-
+	GLfloat x0=((GLfloat)drawable_w-x)/2.0; //half of unused screen area (if any)
+	GLfloat y0=((GLfloat)drawable_h-y)/2.0; //-''-
 
 	//x, y, z, u, v components/channels
 	GLfloat quad[]=
@@ -191,7 +190,7 @@ bool Interface_Splash(const char *file, int screenx, int screeny)
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 	glLoadIdentity();
-	glOrtho(0, screenx, screeny, 0, 0, 10);
+	glOrtho(0, drawable_w, drawable_h, 0, 0, 10);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity(); //clear, just in case
 
@@ -208,9 +207,9 @@ bool Interface_Splash(const char *file, int screenx, int screeny)
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); //a common function, looks good
 
 	//
-	//and everything done, just to be able to run the following, once.
+	//and with all that done, it just remains to run the following, once.
 	glDrawArrays(GL_QUADS, 0, 4); //ZOMG!
-	SDL_GL_SwapBuffers(); //and show it to the user! :)
+	SDL_GL_SwapWindow(window); //and show it to the user! :)
 	//
 
 	//and now start the clean up:
@@ -231,21 +230,58 @@ bool Interface_Splash(const char *file, int screenx, int screeny)
 	return true;
 }
 
-bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
+
+void Interface_ShowError(const char *msg) {
+	//SHOULD ONLY BE CALLED FROM MAIN THREAD! (TODO: remove threads...)
+	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error!", msg, window);
+}
+
+bool Interface_Init(bool windowed, bool fullscreen, int xres, int yres)
 {
 	Log_Add(0, "Initializing interface");
 
-	//initiate sdl
-	if (SDL_InitSubSystem (SDL_INIT_VIDEO | SDL_INIT_JOYSTICK))
+	/*
+	troligtvis event filter??
+	OM kms: kolla att /dev/input/event(???) kan öppnas! annars, save you from yourself.
+	SDL_GetCurrentVideoDriver?
+
+	för android och kms: sätt res x,y=0, och SDL_WINDOW_FULLSCREEN_DESKTOP
+
+	gamepad hotplugging
+	SDL_CONTROLLERDEVICEADDED, SDL_CONTROLLERDEVICEREMOVED, SDL_CONTROLLERDEVICEREMAPPED, or SDL_CONTROLLERSTEAMHANDLEUPDATED
+
+	adaptive vsync
+        SDL_GL_SetSwapInterval(...);
+	*/
+
+	//TODO: request specific GL/GLES and versions
+	//configure what GL to request, BEFORE SDL_INIT_VIDEO! (for gl1.2, gl1.5: leave unspecified)
+	//SDL_GL_ResetAttributes();
+	//only set for ES1.1, ES3.X and GL3.3Core, keep unspecified GLLegacy (to get compatibility and highest)
+	//SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+	//SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE); //in GL3.2 and later
+	//SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 1);
+	//SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+
+	//initialize video
+	if (SDL_InitSubSystem (SDL_INIT_VIDEO)) //automatically inits events subsys
 	{
-		Log_Add(-2, "Could not initialize video or joystick: %s", SDL_GetError());
+		Log_Add(-2, "Could not initialize video: %s", SDL_GetError());
 		return false;
 	}
 
-	//set title:
-	SDL_WM_SetCaption ("ReCaged  " PACKAGE_VERSION "  \"" PACKAGE_CODENAME "\"", "ReCaged");
+	Log_Add(1, "SDL2 video initialized, driver: \"%s\"", SDL_GetCurrentVideoDriver());
 
-	//TODO: set icon (SDL_WM_SetIcon, from embedded into the executable?)
+	//TODO: check for "KMSDRM", "ANDROID"
+	// - always force fullscreen
+	// - for KMS: check if any /dev/input/(event?)* can be opened, otherwise protect the user
+
+	if (SDL_InitSubSystem (SDL_INIT_GAMECONTROLLER)) //automatically inits joystick subsys
+	{
+		Log_Add(-2, "Could not initialize joystick support: %s", SDL_GetError());
+		return false;
+	}
+
 
 	//configure properties before creating window
 	SDL_GL_SetAttribute (SDL_GL_DOUBLEBUFFER, 1); //make sure double-buffering
@@ -255,32 +291,22 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	{
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1);
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, internal.msaa);
+		drawable_msaa=true;
 	}
-	const SDL_VideoInfo *info = SDL_GetVideoInfo(); //for native resolution&BPP
-
-	//not sure if this can fail, but just in case:
-	if (!info)
-	{
-		Log_Add(-2, "Could not get video info: %s", SDL_GetError());
-		return false;
+	else {
+		drawable_msaa=false;
 	}
-
-	//store current BPP to request use for our window too
-	bpp = info->vfmt->BitsPerPixel;
 
 	//try to create window
-	//TODO: when SDL 1.3 is released, SDL_CreateWindow is deprecated in favor of:
-	//SDL_CreateWindow and SDL_GL_CreateContext
-	//ALSO (sdl>1.2): try setting core context for gl 3.x. If possible: unlegacy rendering
 	int x, y;
-	if (!window && (fullscreen || internal.fullscreen)) //fullscreen (and not forcing window)
+	if (!windowed && (fullscreen || internal.fullscreen)) //fullscreen (and not forcing window)
 	{
-		flags |= SDL_FULLSCREEN; //add fullscreen flag
-		//set resolution from screen info
-		x = info->current_w;
-		y = info->current_h;
+		flags |= SDL_WINDOW_FULLSCREEN_DESKTOP; //add fullscreen flag
+		//sdl2 will automatically set the right resolution!
+		x = 0;
+		y = 0;
 
-		Log_Add(1, "Window creation (fullscreen): %dx%d, BPP: %d, MSAA: %d", x, y, bpp, internal.msaa);
+		Log_Add(1, "Window creation (fullscreen), MSAA: %d", internal.msaa);
 	}
 	else //windowed mode
 	{
@@ -288,41 +314,72 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 		x= (xres > 0)? xres : internal.res[0];
 		y= (yres > 0)? yres : internal.res[1];
 
-		Log_Add(1, "Window creation: %dx%d, BPP: %d, MSAA: %d", x, y, bpp, internal.msaa);
+		Log_Add(1, "Window creation: %dx%d, MSAA: %d", x, y, internal.msaa);
 	}
 
 	//try to set video
-	screen = SDL_SetVideoMode (x, y, bpp, flags);
+
+	//TODO: set icon (from embedded in the executable?)
+	window = SDL_CreateWindow(title,
+			SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, //x and y position
+			x, y, //width and height
+			flags);
+
 
 	//failure
-	if (!screen)
+	if (!window)
 	{
-		if (internal.msaa)
+		if (drawable_msaa)
 		{
-			Log_Add(-1, "Could not set video mode, will try again without MSAA: %s", SDL_GetError());
+			Log_Add(-1, "Could not request MSAA, will try again without. Error was: %s", SDL_GetError());
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 0);
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 0);
-			internal.msaa=0; //make sure rest of code knows it's disabled
-			screen = SDL_SetVideoMode (x, y, bpp, flags);
+			drawable_msaa=false; //make sure rest of code knows it's disabled
+			window = SDL_CreateWindow(title,
+					SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, //x and y position
+					x, y, //width and height
+					flags);
 		}
 
-		if (!screen)
+		//still no go?
+		if (!window)
 		{
-			Log_Add(-2, "Could not set video mode: %s", SDL_GetError());
+			Log_Add(-2, "Could not create window: %s", SDL_GetError());
 			return false;
 		}
 	}
+
+	context = SDL_GL_CreateContext(window);
+	if (!context)
+	{
+		Log_Add(-2, "Could not create GL context: %s", SDL_GetError());
+		SDL_DestroyWindow(window);
+		SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
+		return false;
+	}
+
 
 	//check if graphics is good enough
 	if (glewInit() != GLEW_OK)
 	{
 		Log_Add(-2, "Could not initialize GLEW");
+		SDL_GL_DeleteContext(context);
+		SDL_DestroyWindow(window);
+		SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
 		return false;
 	}
+
+	Log_Add(1, "GL context created, version: %s", glGetString(GL_VERSION));
+	Log_Add(2, "Vendor: %s", glGetString(GL_VENDOR));
+	Log_Add(2, "Renderer: %s", glGetString(GL_RENDERER));
+
 
 	//need at least GL 1.1
 	if (!GLEW_VERSION_1_1) {
 		Log_Add(-2, "You do not have OpenGL 1.1. Your GL version is: \"%s\"", glGetString(GL_VERSION));
+		SDL_GL_DeleteContext(context);
+		SDL_DestroyWindow(window);
+		SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
 		return false;
 	}
 
@@ -348,6 +405,9 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 		else {
 			//TODO
 			Log_Add(-2, "You do not have OpenGL 1.5 (and no GL_ARB_vertex_buffer_object extension). Your GL version is: \"%s\"", glGetString(GL_VERSION));
+			SDL_GL_DeleteContext(context);
+			SDL_DestroyWindow(window);
+			SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
 			return false;
 		}
 	}
@@ -356,23 +416,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 	SDL_ShowCursor (SDL_DISABLE);
 
 	//set up window, as if resized
-	Resize (screen->w, screen->h);
-
-	//grab all joysticks/gamepads detected
-	joysticks=SDL_NumJoysticks();
-	if (joysticks != 0)
-	{
-		joystick = new SDL_Joystick*[joysticks];
-		Log_Add(1, "Detected %i joystick(s). Opening:", joysticks);
-
-		for (int i=0; i<joysticks; ++i)
-		{
-			Log_Add(1, "Device %i: \"%s\"", i, SDL_JoystickName(i));
-			joystick[i]= SDL_JoystickOpen(i);
-			if (!joystick[i])
-				Log_Add(0, "Failed to open joystick %i", i);
-		}
-	}
+	Resize();
 
 	//
 	//options
@@ -389,7 +433,7 @@ bool Interface_Init(bool window, bool fullscreen, int xres, int yres)
 		glLightModeli(GL_LIGHT_MODEL_COLOR_CONTROL, GL_SINGLE_COLOR);
 
 	//and render splash screen, if found (not fatal if fails)
-	Interface_Splash("recaged.png", screen->w, screen->h);
+	Splash("recaged.png");
 
 	//things possibly used in future:
 	/*
@@ -442,61 +486,81 @@ int Interface_Loop ()
 
 		//check all sdl events
 		SDL_Event event;
+		SDL_GameController *controller; //temporarily used for open/close
 		while (SDL_PollEvent (&event))
 		{
 			switch (event.type)
 			{
-				case SDL_VIDEORESIZE:
-					Resize (event.resize.w, event.resize.h);
+				case SDL_WINDOWEVENT:
+					switch (event.window.event) {
+						//TODO: also if moved to another window? (changed DPI)
+						case SDL_WINDOWEVENT_SIZE_CHANGED: //covers all //cases
+							//note: I am not sure the supplied data1
+							//and data2 is in pixels (in case of
+							//high-dpi), resolution is left to Resize()
+							//to sort out properly
+							Resize();
+							break;
+
+						//case SDL_WINDOWEVENT_LEAVE:
+						case SDL_WINDOWEVENT_FOCUS_LOST:
+						case SDL_WINDOWEVENT_HIDDEN:
+							Log_Add(1, "(FIXME: pause when losing focus (or being iconified)!)");
+							break;
+
+						case SDL_WINDOWEVENT_CLOSE:
+							Set_Runlevel(runlevel_done);
+							break;
+
+						default:
+							//Log_Add(1, "Ignoring unhandled window event");
+							break;
+					}
 				break;
 
 				case SDL_QUIT:
 					Set_Runlevel(runlevel_done);
 				break;
 
-				case SDL_ACTIVEEVENT:
-					if (event.active.gain == 0)
-						Log_Add(1, "(FIXME: pause when losing focus (or being iconified)!)");
-				break;
-
 				//check for special key presses (tmp debug/demo keys)
 				case SDL_KEYDOWN:
-					switch (event.key.keysym.sym)
+					switch (event.key.keysym.scancode)
 					{
-						case SDLK_ESCAPE:
+						//escape always quits
+						case SDL_SCANCODE_ESCAPE:
 							Set_Runlevel(runlevel_done);
 						break;
 
 						//box creation
-						case SDLK_F5:
+						case SDL_SCANCODE_F5:
 							SDL_mutexP(simulation_thread.ode_mutex);
 							box->Create (0,0,10);
 							SDL_mutexV(simulation_thread.ode_mutex);
 						break;
 
 						//sphere creation
-						case SDLK_F6:
+						case SDL_SCANCODE_F6:
 							SDL_mutexP(simulation_thread.ode_mutex);
 							sphere->Create (0,0,10);
 							SDL_mutexV(simulation_thread.ode_mutex);
 						break;
 
 						//create funbox
-						case SDLK_F7:
+						case SDL_SCANCODE_F7:
 							SDL_mutexP(simulation_thread.ode_mutex);
 							funbox->Create (0,0,10);
 							SDL_mutexV(simulation_thread.ode_mutex);
 						break;
 
 						//molecule
-						case SDLK_F8:
+						case SDL_SCANCODE_F8:
 							SDL_mutexP(simulation_thread.ode_mutex);
 							molecule->Create (0,0,10);
 							SDL_mutexV(simulation_thread.ode_mutex);
 						break;
 
 						//switch car
-						case SDLK_F9:
+						case SDL_SCANCODE_F9:
 							//not null
 							if (car)
 							{
@@ -513,7 +577,7 @@ int Interface_Loop ()
 						break;
 
 						//recreate car
-						case SDLK_F10:
+						case SDL_SCANCODE_F10:
 							if (car)
 							{
 								SDL_mutexP(simulation_thread.ode_mutex);
@@ -523,7 +587,7 @@ int Interface_Loop ()
 						break;
 
 						//pause physics
-						case SDLK_F11:
+						case SDL_SCANCODE_F11:
 							if (Get_Runlevel() == runlevel_paused)
 								Set_Runlevel(runlevel_running);
 							else
@@ -531,7 +595,7 @@ int Interface_Loop ()
 						break;
 
 						//switch what to render
-						case SDLK_F12:
+						case SDL_SCANCODE_F12:
 							//increase geom rendering level, and reset if at last
 							if (++geom_render_level >= 6)
 								geom_render_level = 0;
@@ -540,6 +604,36 @@ int Interface_Loop ()
 						default:
 							break;
 					}
+				break;
+
+				case SDL_CONTROLLERDEVICEADDED:
+					controller = SDL_GameControllerOpen(event.cdevice.which);
+					if (controller == NULL)
+						Log_Add(-1, "Unable to open new controller: %s", SDL_GetError());
+					else
+						Log_Add(1, "Opened new controller: %s", SDL_GameControllerName(controller));
+
+					Log_Add(1, "Total number of controllers: %d", SDL_NumJoysticks());
+				break;
+
+				case SDL_CONTROLLERDEVICEREMOVED:
+					//this may be unnecessary:
+					controller = SDL_GameControllerFromInstanceID(event.cdevice.which);
+					if (controller == NULL)
+						Log_Add(-1, "Unable to identify controller to close: %s", SDL_GetError());
+					else {
+						Log_Add(1, "Closing controller: %s", SDL_GameControllerName(controller));
+						SDL_GameControllerClose(controller);
+					}
+
+					Log_Add(1, "Total number of controllers: %d", SDL_NumJoysticks());
+				break;
+
+				//always quit with back/start buttons
+				case SDL_CONTROLLERBUTTONDOWN:
+					if (	event.cbutton.button == SDL_CONTROLLER_BUTTON_START ||
+						event.cbutton.button == SDL_CONTROLLER_BUTTON_BACK  )
+						Set_Runlevel(runlevel_done);
 				break;
 
 				default:
@@ -559,21 +653,21 @@ int Interface_Loop ()
 			break;
 
 		//(tmp) camera movement keys:
-		Uint8 *keys = SDL_GetKeyState(NULL);
+		const Uint8 *keys = SDL_GetKeyboardState(NULL);
 
-		if (keys[SDLK_d]) //+x
+		if (keys[SDL_SCANCODE_D]) //+x
 			default_camera.Move(+0.03*delta, 0, 0);
-		if (keys[SDLK_a]) //-x
+		if (keys[SDL_SCANCODE_A]) //-x
 			default_camera.Move(-0.03*delta, 0, 0);
 
-		if (keys[SDLK_w]) //+y
+		if (keys[SDL_SCANCODE_W]) //+y
 			default_camera.Move(0, +0.03*delta, 0);
-		if (keys[SDLK_s]) //-y
+		if (keys[SDL_SCANCODE_S]) //-y
 			default_camera.Move(0, -0.03*delta, 0);
 
-		if (keys[SDLK_q]) //+z
+		if (keys[SDL_SCANCODE_Q]) //+z
 			default_camera.Move(0, 0, +0.03*delta);
-		if (keys[SDLK_e]) //-z
+		if (keys[SDL_SCANCODE_E]) //-z
 			default_camera.Move(0, 0, -0.03*delta);
 		//
 
@@ -617,7 +711,7 @@ int Interface_Loop ()
 			Geom_Render();
 
 		//swap the 2 gl buffers
-		SDL_GL_SwapBuffers();
+		SDL_GL_SwapWindow(window);
 
 		//keep track of how many rendered frames
 		++interface_thread.count;
@@ -635,12 +729,8 @@ void Interface_Quit(void)
 {
 	Log_Add(1, "Quit interface");
 
-	//close all joysticks
-	for (int i=0; i<joysticks; ++i)
-		if (joystick[i])
-			SDL_JoystickClose(joystick[i]);
-	delete[] joystick;
-
-	SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK);
+	SDL_GL_DeleteContext(context);
+	SDL_DestroyWindow(window);
+	SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
 }
 

@@ -25,7 +25,7 @@
 //currently just list for components (geoms+bodies)
 #define INITIAL_RENDER_LIST_SIZE 150
 
-#include <SDL/SDL_mutex.h>
+#include <SDL_mutex.h>
 
 //functions
 void Render_List_Update(); //create pos/rot list

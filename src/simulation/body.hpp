@@ -22,7 +22,7 @@
 #ifndef _ReCaged_BODY_H
 #define _ReCaged_BODY_H
 #include <ode/ode.h>
-#include <SDL/SDL.h>
+#include <SDL.h>
 #include "component.hpp"
 #include "assets/script.hpp"
 #include "assets/object.hpp"

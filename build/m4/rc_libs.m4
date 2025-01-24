@@ -1,7 +1,7 @@
 #
 # ReCaged - a Free Software, Futuristic, Racing Game
 #
-# Copyright (C) 2012, 2014, 2015, 2023 Mats Wahlberg
+# Copyright (C) 2012, 2014, 2015, 2023, 2025 Mats Wahlberg
 #
 # This file is part of ReCaged.
 #
@@ -213,10 +213,10 @@ RC_CHECK_PROG([$PKG_CONFIG], [--cflags ode], [$pkg_static --libs ode],
 	])
 ])
 
-#SDL:
-RC_CHECK_PROG([$PKG_CONFIG], [--cflags sdl], [$pkg_static --libs sdl],
+#SDL2:
+RC_CHECK_PROG([$PKG_CONFIG], [--cflags sdl2], [$pkg_static --libs sdl2],
 [
-	AC_PATH_TOOL([SDL_CONFIG], [sdl-config])
+	AC_PATH_TOOL([SDL2_CONFIG], [sdl2-config])
 
 	#normally "--libs", but might change in certain situation (w32+static)
 	if test "$RC_TARGET" = "w32" && test "$STATIC" = "yes"; then
@@ -225,13 +225,13 @@ RC_CHECK_PROG([$PKG_CONFIG], [--cflags sdl], [$pkg_static --libs sdl],
 		sdl_libs="--libs"
 	fi
 
-	RC_CHECK_PROG([$SDL_CONFIG], [--cflags], [$sdl_libs],
+	RC_CHECK_PROG([$SDL2_CONFIG], [--cflags], [$sdl_libs],
 	[
-		AC_MSG_WARN([Attempting to guess configuration for SDL using ac_check_* macros])
-		AC_CHECK_HEADER([SDL/SDL.h],, [ AC_MSG_ERROR([Header for SDL appears to be missing, install libsdl-dev or similar]) ])
-		AC_CHECK_LIB([SDL], [SDL_Init],
-			[RC_LIBS="$RC_LIBS -lSDL"],
-			[AC_MSG_ERROR([SDL library appears to be missing, install libsdl-1.2 or similar])])
+		AC_MSG_WARN([Attempting to guess configuration for SDL2 using ac_check_* macros])
+		AC_CHECK_HEADER([SDL2/SDL.h],, [ AC_MSG_ERROR([Header for SDL2 appears to be missing, install libsdl2-dev or similar]) ])
+		AC_CHECK_LIB([SDL2], [SDL_Init],
+			[RC_LIBS="$RC_LIBS -lSDL2"],
+			[AC_MSG_ERROR([SDL2 library appears to be missing, install libsdl2 or similar])])
 	])
 ])
 
@@ -294,6 +294,8 @@ if test "$RC_TARGET" = "w32" && test "$STATIC" = "yes"; then
 	RC_LIBS="$RC_LIBS -Wl,-Bdynamic"
 fi
 
+
+#TODO: SDL2 finds GL/GLES libs at runtime, remove this!
 #GL (never static):
 RC_CHECK_PROG([$PKG_CONFIG], [--cflags gl], [--libs gl],
 [

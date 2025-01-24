@@ -19,7 +19,7 @@
  * along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
  */ 
 
-#include <SDL/SDL.h>
+#include <SDL.h>
 
 #include "common/log.hpp"
 #include "model.hpp"

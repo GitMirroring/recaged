@@ -28,7 +28,7 @@
 #include "assets/object.hpp"
 #include "assets/model.hpp"
 #include "assets/script.hpp"
-#include <SDL/SDL_stdinc.h> //definition for Uint32
+#include <SDL_stdinc.h> //definition for Uint32
 
 //Geom: (meta)data for geometrical shape (for collision detection), for: 
 //contactpoint generation (friction and softness/hardness). Also contains

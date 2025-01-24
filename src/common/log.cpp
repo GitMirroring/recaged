@@ -23,11 +23,12 @@
 #include <config.h>
 
 #include <stdarg.h>
-#include <SDL/SDL_mutex.h>
+#include <SDL_mutex.h>
 #include "internal.hpp"
+#include "threads.hpp"
 #include "log.hpp"
 
-//for message box (and terminal colours if enabled) on windows
+//for terminal colours on windows
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -281,13 +282,6 @@ void Log_Change_Verbosity(int v)
 		stdout_verbosity=2;
 }
 
-//annoy the user on windoze, empty macro otherwise
-#ifdef _WIN32
-#define W32ERROR() MessageBoxA(NULL, "ERROR DURING LOG OUTPUT GENERATION!", "Error!", MB_ICONERROR | MB_OK);
-#else
-#define W32ERROR()
-#endif
-
 //simple calculation, reuse (search from current pos, bogus optimized)
 #define UPDATEPOS() bufferpos=strlen(logbuffer+bufferpos)+bufferpos
 
@@ -305,9 +299,7 @@ void Log_Change_Verbosity(int v)
 		if (i < 0) \
 		{ \
 			puts("ERROR DURING LOG OUTPUT GENERATION!"); \
-			\
-			/*and annoy the user on windoze*/ \
-			W32ERROR() \
+			Interface_ShowError("ERROR DURING LOG OUTPUT GENERATION!"); \
 			SDL_mutexV(logmutex); \
 			return; \
 		} \
@@ -368,13 +360,11 @@ void Log_Add (int level, const char *text, ...)
 			fputs(logbuffer+entry, stderr);
 
 
-#ifdef _WIN32
-			//and annoy the user on windoze
+			//and annoy the user on supported platforms
 			//don't want the newlines in beginning and end...
 			logbuffer[bufferpos]='\0'; //replace \n with \0...
-			MessageBoxA(NULL, logbuffer+entry+1, "Error!", MB_ICONERROR | MB_OK);
-			logbuffer[bufferpos]='\n'; //...and put back
-#endif
+			Interface_ShowError(logbuffer+entry+1);
+			logbuffer[bufferpos]='\n'; //...and put it back
 		}
 		else if (level <=stdout_verbosity) //normal case, if high enough verbosity
 		{

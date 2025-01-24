@@ -19,7 +19,7 @@
  * along with ReCaged.  If not, see <http://www.gnu.org/licenses/>.
  */ 
 
-#include <SDL/SDL.h>
+#include <SDL.h>
 #include "threads.hpp"
 
 //global Thread variables, will be more dynamic in future
@@ -68,7 +68,7 @@ void Threads_Launch(void)
 	starttime = SDL_GetTicks(); //how long it took for race to start
 
 	//launch threads
-	SDL_Thread *simulation = SDL_CreateThread (Simulation_Loop, NULL);
+	SDL_Thread *simulation = SDL_CreateThread (Simulation_Loop, "Simulation thread", NULL);
 	Interface_Loop(); //we already got opengl context in main thread
 
 	//wait for threads

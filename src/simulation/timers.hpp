@@ -26,7 +26,7 @@
 #include "assets/script.hpp"
 
 #include <ode/ode.h>
-#include <SDL/SDL_stdinc.h> //Uint32
+#include <SDL_stdinc.h> //Uint32
 
 class Animation_Timer
 {

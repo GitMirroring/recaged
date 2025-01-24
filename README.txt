@@ -4,7 +4,7 @@
 
   A Free Software, Futuristic, Racing Game
 
- Copyright (C) 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2023 Mats Wahlberg
+ Copyright (C) 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2023, 2025 Mats Wahlberg
 
  Copying and distribution of this file, with or without modification,
  are permitted in any medium without royalty provided the copyright
@@ -98,7 +98,7 @@ libraries (the compiled windows binary includes these):
    ReCaged uses the library "OpenGL Extension Wrangler Library" for loading and
    checking opengl versions and extensions.
 
-   4.3) [SDL]
+   4.3) [SDL2]
    ReCaged uses the library "Simple DirectMedia Layer" for some OS independent
    functionality.
 
@@ -173,7 +173,7 @@ Finally: Running "./build.sh w32inst" should configure and build ReCaged for
 w32 with the necessary libraries statically linked (and strip out debug symbols
 and ... TODO!
 
-Alternatively you can compile and install the SDL, ODE and GLEW libraries
+Alternatively you can compile and install the SDL2, ODE and GLEW libraries
 manually, and install NSIS. This process will not be covered in detail here.
 
 You can also use "./build.sh w32quick" to run ./configure with suitable arguments
@@ -184,7 +184,7 @@ But if you want to create a complete installer, instead run "./configure
 NSIS installer. Or just use "./build.sh w32inst". The "--enable-w32static"
 option makes sure all libraries that would normally have to be included as
 DLLs are linked into the exe, and "--enable-w32console" enables console log
-output (requires SDL to have been built with "--disable-stdio-redirect").
+output.
 
 TODO: list options here?
   --enable-w32static      Link libraries statically on W32 [default=no]
@@ -271,15 +271,18 @@ into the executable and used by default).
 
 7) [DEFAULT CONTROLS]
 
-While (almost) all input keys can be changed (data/profiles/default/keys.lst),
-the following are the default keys for the car:
+Keyboard buttons are specified according to the US QWERTY layout to stay
+independent of whatever layout the user has. While (almost) all input keys can
+be changed (data/profiles/default/keys.lst), the following are the default keys
+for the car:
 
 * Arrow keys for accelerating/reversing/breaking and steering
 * Space for locking/drifting breaks
-* Changing of camera modes using F1-F4
+* Changing of camera modes using F1-F4, and also Numpad + and -
 * For quitting the game, just press Esc.
 
 TODO: gamepad input, defaults...
+* Quit by Start/Back/Select
 
 There are also a couple of demo/debug keys (these keys can not be changed):
 

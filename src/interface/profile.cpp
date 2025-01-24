@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2015, 2025 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -31,21 +31,21 @@ void Profile_Input_Collect(SDL_Event *event)
 			//keyboard:
 			case (SDL_KEYDOWN):
 				for (int i=0; i<9; ++i)
-					if (prof->input[i].key!=SDLK_UNKNOWN && event->key.keysym.sym == prof->input[i].key)
+					if (prof->input[i].key!=SDL_SCANCODE_UNKNOWN && event->key.keysym.scancode == prof->input[i].key)
 						prof->input[i].key_state=true;
 				break;
 			case (SDL_KEYUP):
 				for (int i=0; i<9; ++i)
-					if (prof->input[i].key!=SDLK_UNKNOWN && event->key.keysym.sym == prof->input[i].key)
+					if (prof->input[i].key!=SDL_SCANCODE_UNKNOWN && event->key.keysym.scancode == prof->input[i].key)
 						prof->input[i].key_state=false;
 				break;
 
 			//joystick:
-			case (SDL_JOYAXISMOTION):
+			case (SDL_CONTROLLERAXISMOTION):
 				for (int i=0; i<9; ++i)
-					if (prof->input[i].axis!=255 && event->jaxis.axis == prof->input[i].axis)
+					if (event->caxis.axis == prof->input[i].axis)
 					{
-						//determine positive direciton:
+						//determine positive direction:
 						if (prof->input[i].axis_min < prof->input[i].axis_max) //+
 							prof->input[i].axis_state=
 								((float)(event->jaxis.value - prof->input[i].axis_min))
@@ -61,20 +61,15 @@ void Profile_Input_Collect(SDL_Event *event)
 							prof->input[i].axis_state=1.0;
 					}
 				break;
-			case (SDL_JOYBUTTONDOWN):
+			case (SDL_CONTROLLERBUTTONDOWN):
 				for (int i=0; i<9; ++i)
-					if (prof->input[i].button!=255  && event->jbutton.button == prof->input[i].button)
+					if (event->cbutton.button == prof->input[i].button)
 						prof->input[i].button_state=true;
 				break;
-			case (SDL_JOYBUTTONUP):
+			case (SDL_CONTROLLERBUTTONUP):
 				for (int i=0; i<9; ++i)
-					if (prof->input[i].button!=255  && event->jbutton.button == prof->input[i].button)
+					if (event->cbutton.button == prof->input[i].button)
 						prof->input[i].button_state=false;
-				break;
-			case (SDL_JOYHATMOTION):
-				for (int i=0; i<9; ++i)
-					if (prof->input[i].hat!=255  && event->jhat.hat == prof->input[i].hat)
-						prof->input[i].hat_state=(event->jhat.value & prof->input[i].hatpos)? true:false;
 				break;
 
 			//otherwise
@@ -185,7 +180,7 @@ void Profile_Input_Step(Uint32 step)
 	{
 		//combine all digital inputs ("OR" them together):
 		for (int i=0; i<9; ++i)
-			digital[i] = prof->input[i].key_state||prof->input[i].button_state||prof->input[i].hat_state;
+			digital[i] = prof->input[i].key_state||prof->input[i].button_state;
 
 		//set camera settings if got a car(input fallback to analog)
 		if (prof->car)

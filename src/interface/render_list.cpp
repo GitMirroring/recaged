@@ -348,7 +348,7 @@ void Render_List_Render()
 	glEnable (GL_TEXTURE_2D);
 
 	//enable anti aliasing?
-	if (internal.msaa)
+	if (drawable_msaa)
 		glEnable(GL_MULTISAMPLE);
 
 	//

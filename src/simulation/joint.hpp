@@ -22,7 +22,7 @@
 #ifndef _ReCaged_JOINT_H
 #define _ReCaged_JOINT_H
 #include <ode/ode.h>
-#include <SDL/SDL.h>
+#include <SDL.h>
 
 #include "joint.hpp"
 #include "component.hpp"

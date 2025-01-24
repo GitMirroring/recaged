@@ -26,7 +26,7 @@
 #include <string>
 #include <limits.h>
 
-#include <SDL/SDL_stdinc.h>
+#include <SDL_stdinc.h>
 #include <GL/glew.h>
 #include <ode/ode.h>
 
@@ -50,7 +50,7 @@ class Image_Texture: public Assets
 		friend void Render_List_Render();
 
 		//to allow destruction of temporary splash image texture
-		friend bool Interface_Splash(const char*, int, int);
+		friend bool Splash(const char*);
 };
 
 //used to temporarily store image
