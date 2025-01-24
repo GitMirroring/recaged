@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2015, 2025 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -136,9 +136,9 @@ Profile *Profile_Load (const char *path)
 	{
 		while (file.Read_Line())
 		{
-
-			//find match
-			for (int i=0; i<9; ++i)
+			int i;
+			//find matching input map name
+			for (i=0; i<9; ++i)
 			{
 				//match!
 				if (!strcmp(profile_input_list[i], file.words[0]))
@@ -179,10 +179,22 @@ Profile *Profile_Load (const char *path)
 							Log_Add(-1, "Ignoring invalid joystick hat direction \"%s\"", file.words[2]);
 						}
 					}
-					else
-						Log_Add(-1, "Invalid/malformed input action \"%s\"", file.words[0]);
+					else {
+						if (file.word_count <= 1)
+							Log_Add(-1, "Missing input binding for \"%s\"", file.words[0]);
+						else
+							Log_Add(-1, "Incomplete or invalid input type \"%s\"", file.words[1]);
+					}
+
+					//stop further searching
+					break;
 				}
 			}
+
+			//got here if no match above
+			if (i==9)
+				Log_Add(-1, "Invalid/malformed input mapping, named \"%s\"", file.words[0]);
+
 		}
 	}
 	else
