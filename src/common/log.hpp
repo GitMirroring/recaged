@@ -1,7 +1,7 @@
 /*
  * ReCaged - a Free Software, Futuristic, Racing Game
  *
- * Copyright (C) 2009, 2010, 2011, 2012, 2014 Mats Wahlberg
+ * Copyright (C) 2009, 2010, 2011, 2012, 2014, 2025 Mats Wahlberg
  *
  * This file is part of ReCaged.
  *
@@ -40,10 +40,10 @@ void Log_Change_Verbosity(int);
 void Log_Quit();
 
 //normal append to log
-void Log_Add (int, const char*, ...);
+void Log_Add (int, const char*, ...) __attribute__((format(printf, 2, 3)));
 
 //wrappers for popular text output functions
-void Log_printf (int, const char*, ...);
+void Log_printf (int, const char*, ...) __attribute__((format(printf, 2, 3)));
 void Log_puts (int, const char*);
 
 #endif

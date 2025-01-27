@@ -104,7 +104,7 @@ int Image::Height()
 void Image::Allocate()
 {
 	//Ugly, yes. For now it's assumed that bitdepth is multiple of 8
-	size_t size=(width*height*components*bitdepth)/8;
+	unsigned int size=(width*height*components*bitdepth)/8;
 
 	Log_Add(2, "Allocating image buffer of %u bytes (%ux%u resolution, %u components, %u depth)",
 			size, width, height, components, bitdepth);

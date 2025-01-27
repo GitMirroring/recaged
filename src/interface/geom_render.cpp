@@ -82,7 +82,7 @@ static void Assure_Memory(unsigned int vertex_needed, unsigned int index_needed)
 		else //no, needed even more memory...
 			vertex_size += v_lacking;
 		
-		Log_Add(1, "growing geom rendering vertex buffer to %u bytes", sizeof(geom_vertex)*vertex_size);
+		Log_Add(1, "growing geom rendering vertex buffer to %lu bytes", sizeof(geom_vertex)*vertex_size);
 
 		geom_vertex *tmp = vertices;
 		vertices = new geom_vertex[vertex_size];
@@ -100,7 +100,7 @@ static void Assure_Memory(unsigned int vertex_needed, unsigned int index_needed)
 		else
 			index_size += i_lacking;
 		
-		Log_Add(1, "growing geom rendering index buffer to %u bytes", sizeof(geom_index)*index_size);
+		Log_Add(1, "growing geom rendering index buffer to %lu bytes", sizeof(geom_index)*index_size);
 
 		geom_index *tmp = indices;
 		indices = new geom_index[index_size];

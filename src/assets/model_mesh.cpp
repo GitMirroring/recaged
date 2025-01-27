@@ -163,7 +163,7 @@ Model_Mesh *Model::Create_Mesh()
 		Log_Add(2, "Creating collision trimesh");
 
 	//check that we got any data (and how much?)
-	unsigned int tris=0, mats=0, tmp;;
+	size_t tris=0, mats=0, tmp;;
 	size_t material_count=materials.size();
 	for (unsigned int mat=0; mat<material_count; ++mat)
 		if ((tmp = materials[mat].triangles.size()))
@@ -181,7 +181,7 @@ Model_Mesh *Model::Create_Mesh()
 	//assumed to be non-empty
 	size_t verts = vertices.size();
 
-	Log_Add(2, "number of vertices: %u, number of triangles: %u", verts, tris);
+	Log_Add(2, "number of vertices: %lu, number of triangles: %lu", verts, tris);
 
 	//check (vertice and indix count can't exceed int limit)
 	if (verts>INT_MAX || (tris*3)>INT_MAX)

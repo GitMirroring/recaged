@@ -269,7 +269,7 @@ static void GenVertices(std::vector<Vector_Float> *vertices,
 }
 
 //for info output
-static int triangle_count=0;
+static int unsigned triangle_count=0;
 
 //generates indices and normals for one surface of a block of road
 static void GenNormalsAndIndices(std::vector<Triangle_Uint> *triangles,
@@ -705,7 +705,7 @@ bool Model::Load_Road(const char *f)
 	Vector2_Float tmpuv={0,0};
 	texcoords.push_back(tmpuv);
 
-	Log_Add(2, "ROAD generation info: %u triangles, %u materials", triangle_count, materials.size());
+	Log_Add(2, "ROAD generation info: %u triangles, %lu materials", triangle_count, materials.size());
 
 	return true;
 }
